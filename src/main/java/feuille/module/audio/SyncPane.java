@@ -389,8 +389,9 @@ public class SyncPane extends JPanel {
         @Override
         public void done() {
             try{
-                waveform.setCurrent(FFAudio2.getImage(0L, false));
-                waveform.setNext(FFAudio2.getImage(15_000L, false));
+                FFAudio2 ff = new FFAudio2(exchange);
+                waveform.setCurrent(ff.getImage(0L, false));
+                waveform.setNext(ff.getImage(15_000L, false));
                 waveform.setMsCurrentStart(0L);
                 waveform.setMsCurrentEnd(15_000L);
                 waveform.setMsNextStart(15_000L);

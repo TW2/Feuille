@@ -261,8 +261,9 @@ public class Wave extends JPanel {
         offsetX = visibleShift - (a * getWidth());
 
         long start = Math.abs(offset / MS_PERIOD) * MS_PERIOD;
-        current = FFAudio2.getImage(start, useSpectrum);
-        next = FFAudio2.getImage(start + MS_PERIOD, useSpectrum);
+        FFAudio2 ff = new FFAudio2(exchange);
+        current = ff.getImage(start, useSpectrum);
+        next = ff.getImage(start + MS_PERIOD, useSpectrum);
         if(current != null){
             g2d.drawImage(current, -offsetX, 0, this);
         }

@@ -6,7 +6,7 @@ import feuille.io.edit.js.Function;
 import feuille.module.audio.base.FFAudio2;
 import feuille.module.audio.base.SignalResult;
 import feuille.module.audio.base.Wave;
-import feuille.module.audio.base.WaveDB;
+import feuille.io.db.WaveDB;
 import feuille.module.editor.base.MakeItAutomation;
 import feuille.component.ElementsComboBox;
 import feuille.util.DialogResult;
@@ -289,7 +289,7 @@ public class SyncPane extends JPanel {
             String strColor = color2 != null ?
                     color1.getName() + "|" + color2.getName() : color1.getName();
 
-            db = new WaveDB((new File(folder, "audio.db").toPath()), "audio");
+            db = new WaveDB(exchange, "audio");
             db.clear();
             db.create();
 
@@ -336,7 +336,7 @@ public class SyncPane extends JPanel {
             //===========================================================
             // SPECTROGRAM - SPECTROGRAM - SPECTROGRAM - SPECTROGRAM - SP
             //===========================================================
-            db = new WaveDB((new File(folder, "audio.db").toPath()), "spectrum");
+            db = new WaveDB(exchange, "spectrum");
             db.clear();
             db.create();
 

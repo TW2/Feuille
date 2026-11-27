@@ -2,9 +2,12 @@ package feuille.dialog;
 
 import feuille.component.CodeLanguage;
 import feuille.component.PlaceholderTextField;
+import feuille.document.XfxStyledDocument;
 import feuille.io.Exchange;
 import feuille.io.assa.*;
-import feuille.scripting.EffectsDB;
+import feuille.io.db.ScriptingCollectionDB;
+import feuille.io.db.UserScriptsDB;
+import feuille.scripting.xfx.XfxType;
 import feuille.util.DialogResult;
 import feuille.util.Loader;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
@@ -15,6 +18,7 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.filechooser.FileFilter;
+import javax.swing.text.BadLocationException;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.io.File;
@@ -41,6 +45,11 @@ public class AssEffectsDialog extends JDialog {
 
     //=================================================== Effects editor
     private final RSyntaxTextArea textArea;
+    private final PlaceholderTextField tfScriptName;
+    private final JTextPane tpEffects;
+    private final XfxStyledDocument xfxStyledDocument;
+    private final DefaultListModel<String> listEffectsModel;
+    private final JList<String> listEffects;
 
     public AssEffectsDialog(Exchange exchange){
         super(exchange.getMainFrame());
@@ -140,53 +149,66 @@ public class AssEffectsDialog extends JDialog {
         tabbedPane.add(Loader.language("dialog.title.fx.col", "Effects Collector"), collectorPanel);
 
         //=============================================================
-        JPanel effectsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel effectsPanel = new JPanel();
+        effectsPanel.setLayout(new BoxLayout(effectsPanel, BoxLayout.PAGE_AXIS));
         effectsPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        JLabel lblName = new JLabel("Name: ");
-        effectsPanel.add(lblName);
-
         PlaceholderTextField tfName = new PlaceholderTextField();
-        tfName.setPlaceholder("A name for this setting");
+        tfName.setPlaceholder("A name for this script effect");
         tfName.setPreferredSize(new Dimension(250, 22));
         effectsPanel.add(tfName);
 
-        JLabel lblMethod = new JLabel("Method: ");
-        effectsPanel.add(lblMethod);
-
-        DefaultComboBoxModel<AssEffect.MethodType> methodsModel = new DefaultComboBoxModel<>();
-        JComboBox<AssEffect.MethodType> cbMethods = new JComboBox<>(methodsModel);
-        for(AssEffect.MethodType t : AssEffect.MethodType.values()){
-            methodsModel.addElement(t);
-        }
-        cbMethods.setPreferredSize(new Dimension(500, 22));
-        effectsPanel.add(cbMethods);
-
-        JTextArea taEffects = new JTextArea();
-        taEffects.setPreferredSize(new Dimension(870, 150));
-        taEffects.setBorder(bdTab);
-        effectsPanel.add(taEffects);
+        tpEffects = new JTextPane();
+        tpEffects.setFont(tpEffects.getFont().deriveFont(24f));
+        xfxStyledDocument = new XfxStyledDocument();
+        tpEffects.setDocument(xfxStyledDocument);
+        JScrollPane scrollTaEffects = new JScrollPane(tpEffects);
+        scrollTaEffects.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollTaEffects.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        scrollTaEffects.setPreferredSize(new Dimension(870, 150));
+        scrollTaEffects.setBorder(bdTab);
+        tpEffects.setComponentPopupMenu(getTemplatePopupMenu());
+        effectsPanel.add(scrollTaEffects);
 
         JPanel controlsPanel = new JPanel(new GridLayout(1, 3));
         JButton btnAdd = new JButton("Add");
-        btnAdd.addActionListener((e) -> {});
+        btnAdd.addActionListener(this::btnAddMethodActionPerformed);
         controlsPanel.add(btnAdd);
         JButton btnModify = new JButton("Modify");
-        btnModify.addActionListener((e) -> {});
+        btnModify.addActionListener(this::btnModifyMethodActionPerformed);
         controlsPanel.add(btnModify);
         JButton btnRemove = new JButton("Remove");
-        btnRemove.addActionListener((e) -> {});
+        btnRemove.addActionListener(this::btnRemoveMethodActionPerformed);
         controlsPanel.add(btnRemove);
         effectsPanel.add(controlsPanel);
 
-        JList<String> listEffects = new JList<>();
-        listEffects.setPreferredSize(new Dimension(870, 100));
-        listEffects.setBorder(bdTab);
-        effectsPanel.add(listEffects);
+        listEffectsModel = new DefaultListModel<>();
+        listEffects = new JList<>(listEffectsModel);
+        JScrollPane scrollListEffects = new JScrollPane(listEffects);
+        scrollListEffects.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scrollListEffects.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
+        scrollListEffects.setPreferredSize(new Dimension(870, 100));
+        scrollListEffects.setBorder(bdTab);
+        effectsPanel.add(scrollListEffects);
 
-        JToolBar codeToolBar = createCodeToolBar();
-        codeToolBar.setPreferredSize(new Dimension(870, 40));
-        effectsPanel.add(codeToolBar);
+        JPanel leftCodeCtrl = new JPanel(new GridLayout(1,3));
+        JButton btnSaveCode = new JButton(Loader.language("dialog.save.code", "Save"));
+        btnSaveCode.addActionListener(this::btnSaveCodeActionPerformed);
+        leftCodeCtrl.add(btnSaveCode);
+        JButton btnModifyCode = new JButton(Loader.language("dialog.modify.code", "Modify"));
+        btnModifyCode.addActionListener(this::btnModifyCodeActionPerformed);
+        leftCodeCtrl.add(btnModifyCode);
+        JButton btnLoadCode = new JButton(Loader.language("dialog.load.code", "Load"));
+        btnLoadCode.addActionListener(this::btnLoadCodeActionPerformed);
+        leftCodeCtrl.add(btnLoadCode);
+        JPanel mainCodeCtrl = new JPanel(new GridLayout(1, 3));
+        CodeLanguage codeLanguage = new CodeLanguage();
+        tfScriptName = new PlaceholderTextField();
+        tfScriptName.setPlaceholder(Loader.language("dialog.scriptname.code", "Script name"));
+        mainCodeCtrl.add(codeLanguage);
+        mainCodeCtrl.add(tfScriptName);
+        mainCodeCtrl.add(leftCodeCtrl);
+        effectsPanel.add(mainCodeCtrl);
 
         textArea = new RSyntaxTextArea(20, 60);
         textArea.setFont(textArea.getFont().deriveFont(18f));
@@ -234,7 +256,7 @@ public class AssEffectsDialog extends JDialog {
 
     public void saveEffects(){
         try{
-            EffectsDB db = new EffectsDB(exchange);
+            ScriptingCollectionDB db = new ScriptingCollectionDB(exchange);
             db.clear();
             db.create();
             for(int i=0; i<cbColEffect.getItemCount(); i++){
@@ -249,7 +271,7 @@ public class AssEffectsDialog extends JDialog {
 
     public void loadEffects(){
         try{
-            EffectsDB db = new EffectsDB(exchange);
+            ScriptingCollectionDB db = new ScriptingCollectionDB(exchange);
             List<AssEffectsCollection> cols = new ArrayList<>();
             for(AssEffect ef : db.getAssEffects()){
                 AssEffectsCollection c = null;
@@ -330,13 +352,86 @@ public class AssEffectsDialog extends JDialog {
         return popupMenu;
     }
 
-    private JToolBar createCodeToolBar() {
-        JToolBar tb = new JToolBar(JToolBar.HORIZONTAL);
+    public JPopupMenu getTemplatePopupMenu() {
+        JPopupMenu popupMenu = new JPopupMenu();
 
-        CodeLanguage codeLanguage = new CodeLanguage();
-        tb.add(codeLanguage);
+        JMenu mTpBasicFx = new JMenu(Loader.language("tp.basic.fx", "Use Basic XFX"));
+        popupMenu.add(mTpBasicFx);
+        JMenuItem mTpBasicFxNormal = new JMenuItem(Loader.language("tp.basic.fx.line", "Apply to line"));
+        mTpBasicFxNormal.setIcon(Loader.fromResource("/images/16-line-sfx.png", 16, 16));
+        mTpBasicFxNormal.addActionListener(this::mTpBasicFxNormalActionPerformed);
+        mTpBasicFx.add(mTpBasicFxNormal);
+        JMenuItem mTpBasicFxComplex = new JMenuItem(Loader.language("tp.basic.fx.complex", "Apply to complex line"));
+        mTpBasicFxComplex.setIcon(Loader.fromResource("/images/16-line-sfx.png", 16, 16));
+        mTpBasicFxComplex.addActionListener(this::mTpBasicFxComplexActionPerformed);
+        mTpBasicFx.add(mTpBasicFxComplex);
+        JMenuItem mTpBasicFxSyl = new JMenuItem(Loader.language("tp.basic.fx.syl", "Apply to syllable"));
+        mTpBasicFxSyl.setIcon(Loader.fromResource("/images/16-line-sfx.png", 16, 16));
+        mTpBasicFxSyl.addActionListener(this::mTpBasicFxSylActionPerformed);
+        mTpBasicFx.add(mTpBasicFxSyl);
+        JMenuItem mTpBasicFxLet = new JMenuItem(Loader.language("tp.basic.fx.let", "Apply to letter"));
+        mTpBasicFxLet.setIcon(Loader.fromResource("/images/16-line-sfx.png", 16, 16));
+        mTpBasicFxLet.addActionListener(this::mTpBasicFxLetActionPerformed);
+        mTpBasicFx.add(mTpBasicFxLet);
 
-        return tb;
+        JMenu mTpRandomFx = new JMenu(Loader.language("tp.rand.fx", "Use Random XFX"));
+        popupMenu.add(mTpRandomFx);
+        JMenuItem mTpRandomFxNormal = new JMenuItem(Loader.language("tp.rand.fx.line", "Apply to line"));
+        mTpRandomFxNormal.setIcon(Loader.fromResource("/images/16-dice-sfx.png", 16, 16));
+        mTpRandomFxNormal.addActionListener(this::mTpRandomFxNormalActionPerformed);
+        mTpRandomFx.add(mTpRandomFxNormal);
+        JMenuItem mTpRandomFxComplex = new JMenuItem(Loader.language("tp.rand.fx.complex", "Apply to complex line"));
+        mTpRandomFxComplex.setIcon(Loader.fromResource("/images/16-dice-sfx.png", 16, 16));
+        mTpRandomFxComplex.addActionListener(this::mTpRandomFxComplexActionPerformed);
+        mTpRandomFx.add(mTpRandomFxComplex);
+        JMenuItem mTpRandomFxSyl = new JMenuItem(Loader.language("tp.rand.fx.syl", "Apply to syllable"));
+        mTpRandomFxSyl.setIcon(Loader.fromResource("/images/16-dice-sfx.png", 16, 16));
+        mTpRandomFxSyl.addActionListener(this::mTpRandomFxSylActionPerformed);
+        mTpRandomFx.add(mTpRandomFxSyl);
+        JMenuItem mTpRandomFxLet = new JMenuItem(Loader.language("tp.rand.fx.let", "Apply to letter"));
+        mTpRandomFxLet.setIcon(Loader.fromResource("/images/16-dice-sfx.png", 16, 16));
+        mTpRandomFxLet.addActionListener(this::mTpRandomFxLetActionPerformed);
+        mTpRandomFx.add(mTpRandomFxLet);
+
+        JMenu mTpPeriodFx = new JMenu(Loader.language("tp.period.fx", "Use Period XFX"));
+        popupMenu.add(mTpPeriodFx);
+        JMenuItem mTpPeriodFxNormal = new JMenuItem(Loader.language("tp.period.fx.line", "Apply to line"));
+        mTpPeriodFxNormal.setIcon(Loader.fromResource("/images/16-cycle-sfx.png", 16, 16));
+        mTpPeriodFxNormal.addActionListener(this::mTpPeriodFxNormalActionPerformed);
+        mTpPeriodFx.add(mTpPeriodFxNormal);
+        JMenuItem mTpPeriodFxComplex = new JMenuItem(Loader.language("tp.period.fx.complex", "Apply to complex line"));
+        mTpPeriodFxComplex.setIcon(Loader.fromResource("/images/16-cycle-sfx.png", 16, 16));
+        mTpPeriodFxComplex.addActionListener(this::mTpPeriodFxComplexActionPerformed);
+        mTpPeriodFx.add(mTpPeriodFxComplex);
+        JMenuItem mTpPeriodFxSyl = new JMenuItem(Loader.language("tp.period.fx.syl", "Apply to syllable"));
+        mTpPeriodFxSyl.setIcon(Loader.fromResource("/images/16-cycle-sfx.png", 16, 16));
+        mTpPeriodFxSyl.addActionListener(this::mTpPeriodFxSylActionPerformed);
+        mTpPeriodFx.add(mTpPeriodFxSyl);
+        JMenuItem mTpPeriodFxLet = new JMenuItem(Loader.language("tp.period.fx.let", "Apply to letter"));
+        mTpPeriodFxLet.setIcon(Loader.fromResource("/images/16-cycle-sfx.png", 16, 16));
+        mTpPeriodFxLet.addActionListener(this::mTpPeriodFxLetActionPerformed);
+        mTpPeriodFx.add(mTpPeriodFxLet);
+
+        JMenu mTpMirrorFx = new JMenu(Loader.language("tp.mirror.fx", "Use Mirror XFX"));
+        popupMenu.add(mTpMirrorFx);
+        JMenuItem mTpMirrorFxNormal = new JMenuItem(Loader.language("tp.mirror.fx.line", "Apply to line"));
+        mTpMirrorFxNormal.setIcon(Loader.fromResource("/images/16-mirror.png", 16, 16));
+        mTpMirrorFxNormal.addActionListener(this::mTpMirrorFxNormalActionPerformed);
+        mTpMirrorFx.add(mTpMirrorFxNormal);
+        JMenuItem mTpMirrorFxComplex = new JMenuItem(Loader.language("tp.mirror.fx.complex", "Apply to complex line"));
+        mTpMirrorFxComplex.setIcon(Loader.fromResource("/images/16-mirror.png", 16, 16));
+        mTpMirrorFxComplex.addActionListener(this::mTpMirrorFxComplexActionPerformed);
+        mTpMirrorFx.add(mTpMirrorFxComplex);
+        JMenuItem mTpMirrorFxSyl = new JMenuItem(Loader.language("tp.mirror.fx.syl", "Apply to syllable"));
+        mTpMirrorFxSyl.setIcon(Loader.fromResource("/images/16-mirror.png", 16, 16));
+        mTpMirrorFxSyl.addActionListener(this::mTpMirrorFxSylActionPerformed);
+        mTpMirrorFx.add(mTpMirrorFxSyl);
+        JMenuItem mTpMirrorFxLet = new JMenuItem(Loader.language("tp.mirror.fx.let", "Apply to letter"));
+        mTpMirrorFxLet.setIcon(Loader.fromResource("/images/16-mirror.png", 16, 16));
+        mTpMirrorFxLet.addActionListener(this::mTpMirrorFxLetActionPerformed);
+        mTpMirrorFx.add(mTpMirrorFxLet);
+
+        return popupMenu;
     }
 
     public void cbColEffectActionPerformed(ActionEvent e) {
@@ -500,5 +595,187 @@ public class AssEffectsDialog extends JDialog {
         int index = effectStorageList.getSelectedIndex();
         if(index == -1) return;
         // TODO
+    }
+
+    public void btnAddMethodActionPerformed(ActionEvent event){
+        listEffectsModel.addElement(tpEffects.getText());
+    }
+
+    public void btnModifyMethodActionPerformed(ActionEvent event){
+        if(listEffects.getSelectedIndex() == -1) return;
+        int index = listEffects.getSelectedIndex();
+        listEffectsModel.remove(index);
+        listEffectsModel.add(index, tpEffects.getText());
+    }
+
+    public void btnRemoveMethodActionPerformed(ActionEvent event){
+        if(listEffects.getSelectedIndex() == -1) return;
+        int[] indices = listEffects.getSelectedIndices();
+        for(int i=indices.length-1; i>=0; i--){
+            listEffectsModel.remove(indices[i]);
+        }
+    }
+
+    public void btnSaveCodeActionPerformed(ActionEvent event){
+        UserScriptsDB db = new UserScriptsDB(exchange);
+        db.create();
+        db.add(tfScriptName.getText(), textArea.getText());
+    }
+
+    public void btnModifyCodeActionPerformed(ActionEvent event){
+        UserScriptsDB db = new UserScriptsDB(exchange);
+        db.create();
+        List<String[]> objects = db.getObjects();
+        int index = -1;
+        for(int i=0; i<objects.size(); i++){
+            String[] result = objects.get(i);
+            if(result[0].equalsIgnoreCase(tfScriptName.getText())){
+                index = i;
+                break;
+            }
+        }
+        if(index == -1) return;
+        objects.remove(index);
+        db.clear();
+        db.create();
+        for(String[] r : objects){
+            db.add(r[0], r[1]);
+        }
+        db.add(tfScriptName.getText(), textArea.getText());
+    }
+
+    public void btnLoadCodeActionPerformed(ActionEvent event){
+        UserScriptsDB db = new UserScriptsDB(exchange);
+        db.create();
+        List<String[]> objects = db.getObjects();
+        // TODO: use dialog and choose an effect
+    }
+
+    public void mTpBasicFxNormalActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.BasicLine);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpBasicFxComplexActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.BasicComplex);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpBasicFxSylActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.BasicSyl);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpBasicFxLetActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.BasicLet);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpRandomFxNormalActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.RandomLine);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpRandomFxComplexActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.RandomComplex);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpRandomFxSylActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.RandomSyl);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpRandomFxLetActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.RandomLet);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpPeriodFxNormalActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.PeriodLine);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpPeriodFxComplexActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.PeriodComplex);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpPeriodFxSylActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.PeriodSyl);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpPeriodFxLetActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.PeriodLet);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpMirrorFxNormalActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.MirrorLine);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpMirrorFxComplexActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.MirrorComplex);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpMirrorFxSylActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.MirrorSyl);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
+    }
+
+    public void mTpMirrorFxLetActionPerformed(ActionEvent event){
+        try{
+            xfxStyledDocument.add(XfxType.MirrorLet);
+        }catch(BadLocationException e){
+            Loader.dialogErr(e.getMessage());
+        }
     }
 }

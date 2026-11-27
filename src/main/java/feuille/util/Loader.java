@@ -3,6 +3,7 @@ package feuille.util;
 import feuille.Feuille;
 import feuille.FeuilleFrame;
 import feuille.io.Settings;
+import feuille.io.SettingsType;
 
 import javax.swing.*;
 import java.awt.*;
@@ -43,10 +44,10 @@ public class Loader {
 
     public static String language(String key, String value){
         Settings settings = FeuilleFrame.settings;
-        if(settings == null || settings.getLanguage() == null){
+        if(settings == null || settings.getParameter(SettingsType.Language) == null){
             return language(key, value, ISO_3166.getISO_3166(Locale.getDefault().getISO3Country()));
         }else{
-            ISO_3166 iso = ISO_3166.getISO_3166(settings.getLanguage());
+            ISO_3166 iso = ISO_3166.getISO_3166(settings.getParameter(SettingsType.Language));
             if(iso == null){
                 return language(key, value, ISO_3166.getISO_3166(Locale.getDefault().getISO3Country()));
             }else{

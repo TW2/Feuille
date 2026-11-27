@@ -2,6 +2,7 @@ package feuille;
 
 import feuille.dialog.SettingsDialog;
 import feuille.io.Settings;
+import feuille.io.SettingsType;
 import feuille.module.drawing.AssSketchpad;
 import feuille.io.assa.ASS;
 import feuille.module.editor.AssEditor;
@@ -393,15 +394,15 @@ public class FeuilleFrame extends JFrame {
 
     public void mSettingsActionPerformed(ActionEvent event){
         SettingsDialog settingsDialog = new SettingsDialog();
-        settingsDialog.setUserSettingsPath(settings.getUserSettingsPath());
-        settingsDialog.setTheme(settings.getTheme());
-        settingsDialog.setLanguage(settings.getLanguage());
+        settingsDialog.setUserSettingsPath(settings.getParameter(SettingsType.UserSettings));
+        settingsDialog.setTheme(settings.getParameter(SettingsType.Theme));
+        settingsDialog.setLanguage(settings.getParameter(SettingsType.Language));
         settingsDialog.showDialog(this);
         if(settingsDialog.getDialogResult() == DialogResult.OK){
             // TODO
-            settings.setUserSettingsPath(settingsDialog.getUserSettingsPath());
-            settings.setTheme(settingsDialog.getTheme());
-            settings.setLanguage(settingsDialog.getLanguage());
+            settings.putParameter(SettingsType.UserSettings, settingsDialog.getUserSettingsPath());
+            settings.putParameter(SettingsType.Theme, settingsDialog.getTheme());
+            settings.putParameter(SettingsType.Language, settingsDialog.getLanguage());
         }
     }
 

@@ -3,8 +3,9 @@ package feuille.module.editor.base.bookmark;
 import java.awt.*;
 
 public class TimedBookmark extends Bookmark {
-    TimedBookmark(String name) {
+    public TimedBookmark(String name) {
         super(name);
+        bookmarkType = "Timed bookmark";
         color = Color.blue;
     }
 }

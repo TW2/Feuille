@@ -1,6 +1,6 @@
 package feuille.io.assa;
 
-import feuille.scripting.EffectsDB;
+import feuille.io.db.ScriptingCollectionDB;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +82,7 @@ public class AssEffect {
         fx.methodType = MethodType.of(t[0]);
         fx.collectionName = t[1];
         fx.name = t[2];
-        fx.effects = EffectsDB.stringToData(t[3]);
+        fx.effects = ScriptingCollectionDB.stringToData(t[3]);
 
         return fx;
     }
@@ -95,7 +95,7 @@ public class AssEffect {
                 methodType.getName(),
                 collectionName,
                 name,
-                EffectsDB.stringifyData(effects)
+                ScriptingCollectionDB.stringifyData(effects)
         );
     }
 

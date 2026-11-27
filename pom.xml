@@ -115,6 +115,9 @@
             <scope>compile</scope>
         </dependency>
 
+        <!-- ======================================================================= -->
+        <!-- === GRAAL JS - POLYGLOT                                             === -->
+        <!-- ======================================================================= -->
         <dependency>
             <groupId>org.graalvm.polyglot</groupId>
             <artifactId>polyglot</artifactId>
@@ -126,6 +129,10 @@
             <version>25.3.4.1</version>
             <type>pom</type>
         </dependency>
+
+        <!-- ======================================================================= -->
+        <!-- === GRAAL PY - POLYGLOT                                             === -->
+        <!-- ======================================================================= -->
         <dependency>
             <groupId>org.graalvm.polyglot</groupId>
             <artifactId>python</artifactId>
@@ -133,7 +140,9 @@
             <type>pom</type>
         </dependency>
 
-        <!-- Source: https://mvnrepository.com/artifact/org.jruby/jruby -->
+        <!-- ======================================================================= -->
+        <!-- === RUBY                                                            === -->
+        <!-- ======================================================================= -->
         <dependency>
             <groupId>org.jruby</groupId>
             <artifactId>jruby</artifactId>
@@ -141,7 +150,9 @@
             <scope>compile</scope>
         </dependency>
 
-        <!-- Source: https://mvnrepository.com/artifact/org.apache.groovy/groovy -->
+        <!-- ======================================================================= -->
+        <!-- === GROOVY                                                          === -->
+        <!-- ======================================================================= -->
         <dependency>
             <groupId>org.apache.groovy</groupId>
             <artifactId>groovy</artifactId>
@@ -149,20 +160,29 @@
             <scope>compile</scope>
         </dependency>
 
-        <!-- Source: https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib -->
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-stdlib</artifactId>
-            <version>2.4.21</version>
-            <scope>compile</scope>
-        </dependency>
+        <!-- ======================================================================= -->
+        <!-- === KOTLIN                                                          === -->
+        <!-- ======================================================================= -->
 
-        <!-- Source: https://mvnrepository.com/artifact/party.iroiro.luajava/luajava -->
+        <!-- ======================================================================= -->
+        <!-- === LUA                                                             === -->
+        <!-- ======================================================================= -->
         <dependency>
             <groupId>party.iroiro.luajava</groupId>
             <artifactId>luajava</artifactId>
             <version>4.1.0</version>
-            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>party.iroiro.luajava</groupId>
+            <artifactId>lua55</artifactId>
+            <version>4.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>party.iroiro.luajava</groupId>
+            <artifactId>lua55-platform</artifactId>
+            <version>4.1.0</version>
+            <classifier>natives-desktop</classifier>
+            <scope>runtime</scope>
         </dependency>
 
         <dependency>

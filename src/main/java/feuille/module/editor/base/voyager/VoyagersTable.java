@@ -1,10 +1,12 @@
 package feuille.module.editor.base.voyager;
 
+import feuille.dialog.BookmarksDialog;
 import feuille.io.Clipboard;
 import feuille.io.Exchange;
 import feuille.io.assa.ASS;
 import feuille.io.assa.AssEvent;
 import feuille.io.assa.AssTime;
+import feuille.module.editor.base.bookmark.Bookmark;
 import feuille.util.*;
 import feuille.io.assa.AssActorType;
 import feuille.io.assa.AssEventType;
@@ -270,7 +272,7 @@ public class VoyagersTable extends JPanel {
         for(Voyager voyager : voyagers){
             if(voyager != null) {
                 sLine = Math.max(sLine, fontMetrics.stringWidth(Integer.toString(lineCounter)));
-                sBookmark = Math.max(sBookmark, voyager.getBookmarks().size() * 6);
+                sBookmark = Math.max(sBookmark, voyager.getBookmarks().size() * 12);
                 sLayer = Math.max(sLayer, fontMetrics.stringWidth(Integer.toString(voyager.getEvent().getLayer())));
                 sFlag = Math.max(sFlag, Loader.locations(voyager.getLanguage()).getIconWidth());
                 sStart = Math.max(sStart, fontMetrics.stringWidth(voyager.getEvent().getStart().toAss()));
@@ -323,7 +325,10 @@ public class VoyagersTable extends JPanel {
                     // Line number
                     g2d.drawString(String.valueOf(counter), amplify + 4, y + 16);
                     amplify += sLine;
-                    // TODO: Bookmarks
+                    // Bookmarks
+                    for(int b=0, xBook=0; b<voyager.getBookmarks().size(); b++, xBook += 12){
+                        voyager.getBookmarks().get(b).draw(g2d, amplify+xBook, y + 1, 6, 20);
+                    }
                     amplify += sBookmark;
                     // Layer
                     g2d.drawString(String.format("%d", voyager.getEvent().getLayer()), amplify + 4, y + 16);
@@ -498,12 +503,18 @@ public class VoyagersTable extends JPanel {
         JMenuItem mPaste = new JMenuItem(Loader.language("io.paste", "Paste"));
         JMenuItem mDelete = new JMenuItem(Loader.language("io.delete", "Delete"));
         JMenuItem mDuplicate = new JMenuItem(Loader.language("io.duplicate", "Clone lines"));
+        JMenuItem mBkAdd = new JMenuItem(Loader.language("io.bk.add", "Add bookmarks"));
+        JMenuItem mBkModify = new JMenuItem(Loader.language("io.bk.modify", "Edit bookmarks"));
+        JMenuItem mBkRemove = new JMenuItem(Loader.language("io.bk.remove", "Remove bookmarks"));
 
         mCut.setIcon(Loader.fromResource("/images/16-LucideCopyX.png", 16, 16));
         mCopy.setIcon(Loader.fromResource("/images/16-LucideCopy.png", 16, 16));
         mPaste.setIcon(Loader.fromResource("/images/16-LucideClipboardPaste.png", 16, 16));
         mDelete.setIcon(Loader.fromResource("/images/16-LucideDelete.png", 16, 16));
         mDuplicate.setIcon(Loader.fromResource("/images/16-LucideBookCopy.png", 16, 16));
+        mBkAdd.setIcon(Loader.fromResource("/images/16-bk-add.png", 16, 16));
+        mBkModify.setIcon(Loader.fromResource("/images/16-bk-modify.png", 16, 16));
+        mBkRemove.setIcon(Loader.fromResource("/images/16-bk-remove.png", 16, 16));
 
         mCut.addActionListener((e) -> {
             List<Integer> indices = getSelectedVoyagers();
@@ -543,12 +554,45 @@ public class VoyagersTable extends JPanel {
             updateVerticalScrollBar();
             repaint();
         });
+        mBkAdd.addActionListener((e) -> {
+            if(activeLine == -1) return;
+
+            BookmarksDialog dialog = new BookmarksDialog(exchange);
+            dialog.showDialog();
+            if(dialog.getDialogResult() == DialogResult.OK){
+                voyagers.get(activeLine).getBookmarks().addAll(dialog.getBookmarksList());
+            }
+            repaint();
+        });
+        mBkModify.addActionListener((e) -> {
+            if(activeLine == -1) return;
+
+            BookmarksDialog dialog = new BookmarksDialog(exchange);
+            dialog.setBookmarksList(voyagers.get(activeLine).getBookmarks());
+            dialog.showDialog();
+            if(dialog.getDialogResult() == DialogResult.OK){
+                voyagers.get(activeLine).getBookmarks().clear();
+                voyagers.get(activeLine).getBookmarks().addAll(dialog.getBookmarksList());
+            }
+            repaint();
+            repaint();
+        });
+        mBkRemove.addActionListener((e) -> {
+            if(activeLine == -1) return;
+
+            voyagers.get(activeLine).getBookmarks().clear();
+            repaint();
+        });
 
         popupMenu.add(mCut);
         popupMenu.add(mCopy);
         popupMenu.add(mPaste);
         popupMenu.add(mDelete);
         popupMenu.add(mDuplicate);
+        popupMenu.add(new JSeparator(JSeparator.HORIZONTAL));
+        popupMenu.add(mBkAdd);
+        popupMenu.add(mBkModify);
+        popupMenu.add(mBkRemove);
 
 
         return popupMenu;
@@ -556,11 +600,13 @@ public class VoyagersTable extends JPanel {
 
     private List<Integer> getSelectedVoyagers(){
         List<Integer> list = new ArrayList<>();
-        for(int i=0;i<voyagers.size();i++) {
-            if(voyagers.get(i).isSelected()) {
-                list.add(i);
+        try{
+            for(int i=0;i<voyagers.size();i++) {
+                if(voyagers.get(i).isSelected()) {
+                    list.add(i);
+                }
             }
-        }
+        }catch(Exception _){ }
         return list;
     }
 

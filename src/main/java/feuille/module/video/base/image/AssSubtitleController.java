@@ -10,6 +10,9 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
 
+/**
+ * Made first by ChatGPT online
+ */
 public final class AssSubtitleController implements AutoCloseable {
 
     private volatile boolean hasTrack;

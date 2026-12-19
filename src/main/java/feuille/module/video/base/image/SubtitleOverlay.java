@@ -1,11 +1,12 @@
 package feuille.module.video.base.image;
 
-import feuille.util.DrawColor;
-
 import javax.swing.JComponent;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
+/**
+ * Made first by ChatGPT online
+ */
 public final class SubtitleOverlay extends JComponent {
 
     private volatile BufferedImage subtitleImage;

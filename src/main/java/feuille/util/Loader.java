@@ -1,6 +1,5 @@
 package feuille.util;
 
-import feuille.Feuille;
 import feuille.FeuilleFrame;
 import feuille.io.Settings;
 import feuille.io.SettingsType;

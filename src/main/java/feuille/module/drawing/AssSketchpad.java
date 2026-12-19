@@ -1,8 +1,7 @@
 package feuille.module.drawing;
 
-import feuille.module.drawing.base.SelectedTool;
 import feuille.io.Exchange;
-import feuille.util.Loader;
+import feuille.module.drawing.base.tool.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -11,9 +10,12 @@ public class AssSketchpad extends JPanel {
 
     private final Exchange exchange;
 
-    private final AssCanvas canvas;
-    private final JToolBar shapeToolbar;
-    private SelectedTool selectedTool = SelectedTool.Line;
+    // Panels
+    private final CanvasPanel canvasPanel;
+    private final ToolsPanel toolsPanel;
+    private final DonePanel donePanel;
+    private final HistoricPanel historicPanel;
+    private final LayersPanel layersPanel;
 
     public AssSketchpad(Exchange exchange, int w, int h) {
         this.exchange = exchange;
@@ -21,59 +23,52 @@ public class AssSketchpad extends JPanel {
 
         setLayout(new BorderLayout());
 
-        canvas = new AssCanvas(this);
-        add(canvas, BorderLayout.CENTER);
+        canvasPanel = new CanvasPanel(exchange);
+        exchange.setCanvasPanel(canvasPanel);
+        add(canvasPanel, BorderLayout.CENTER);
 
-        shapeToolbar = new JToolBar(JToolBar.VERTICAL);
-        populateShapeToolbar();
-        add(shapeToolbar, BorderLayout.WEST);
-    }
+        JPanel leftPanel = new JPanel(new GridLayout(1, 1));
+        leftPanel.setPreferredSize(new Dimension(100, leftPanel.getHeight()));
+        toolsPanel = new ToolsPanel(exchange);
+        exchange.setToolsPanel(toolsPanel);
+        leftPanel.add(toolsPanel);
+        add(leftPanel, BorderLayout.WEST);
 
-    public SelectedTool getSelectedTool() {
-        return selectedTool;
-    }
-
-    public AssCanvas getCanvas() {
-        return canvas;
+        JPanel rightPanel = new JPanel(new GridLayout(3, 1));
+        rightPanel.setPreferredSize(new Dimension(230, rightPanel.getHeight()));
+        donePanel = new DonePanel(exchange);
+        exchange.setDonePanel(donePanel);
+        rightPanel.add(donePanel);
+        historicPanel = new HistoricPanel(exchange);
+        exchange.setHistoricPanel(historicPanel);
+        rightPanel.add(historicPanel);
+        layersPanel = new LayersPanel(exchange);
+        exchange.setLayersPanel(layersPanel);
+        rightPanel.add(layersPanel);
+        add(rightPanel, BorderLayout.EAST);
     }
 
     public void forceResize(int w, int h) {
         setSize(w, h);
-        canvas.setSize(w - shapeToolbar.getWidth(), h);
-        canvas.changeFrameSize();
     }
 
-    private void populateShapeToolbar(){
-        ButtonGroup bgShape = new ButtonGroup();
+    public CanvasPanel getCanvasPanel() {
+        return canvasPanel;
+    }
 
-        JToggleButton line = new JToggleButton(
-                Loader.fromResource("/images/32-feuille-line.png", 32, 32));
-        line.setToolTipText(Loader.language("shape.line", "Line"));
-        line.addActionListener(e -> selectedTool = SelectedTool.Line);
-        shapeToolbar.add(line);
-        bgShape.add(line);
+    public ToolsPanel getToolsPanel() {
+        return toolsPanel;
+    }
 
-        JToggleButton q = new JToggleButton(
-                Loader.fromResource("/images/32-feuille-q.png", 32, 32));
-        q.setToolTipText(Loader.language("shape.quadratic", "Quadratic Bézier"));
-        q.addActionListener(e -> selectedTool = SelectedTool.Quadratic);
-        shapeToolbar.add(q);
-        bgShape.add(q);
+    public DonePanel getDonePanel() {
+        return donePanel;
+    }
 
-        JToggleButton c = new JToggleButton(
-                Loader.fromResource("/images/32-feuille-c.png", 32, 32));
-        c.setToolTipText(Loader.language("shape.cubic", "Quadratic Bézier"));
-        c.addActionListener(e -> selectedTool = SelectedTool.Cubic);
-        shapeToolbar.add(c);
-        bgShape.add(c);
+    public HistoricPanel getHistoricPanel() {
+        return historicPanel;
+    }
 
-        JToggleButton s = new JToggleButton(
-                Loader.fromResource("/images/32-feuille-s.png", 32, 32));
-        s.setToolTipText(Loader.language("shape.spline", "Bézier Spline"));
-        s.addActionListener(e -> selectedTool = SelectedTool.Spline);
-        shapeToolbar.add(s);
-        bgShape.add(s);
-
-        line.setSelected(true);
+    public LayersPanel getLayersPanel() {
+        return layersPanel;
     }
 }

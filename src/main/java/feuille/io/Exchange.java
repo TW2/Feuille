@@ -3,13 +3,14 @@ package feuille.io;
 import feuille.FeuilleFrame;
 import feuille.io.assa.*;
 import feuille.module.audio.SyncPane;
+import feuille.module.drawing.base.tool.*;
 import feuille.module.editor.AssEditor;
 import feuille.module.editor.KaraokeDisplay;
 import feuille.module.editor.base.MakeItAutomation;
 import feuille.module.editor.base.voyager.Voyager;
 import feuille.module.editor.base.voyager.VoyagersTable;
 import feuille.module.editor.EditorPanel;
-import feuille.module.video.ViewGst;
+import feuille.module.video.ViewCppPlayer;
 import feuille.util.ISO_3166;
 
 import java.util.ArrayList;
@@ -24,9 +25,14 @@ public class Exchange {
     private VoyagersTable voyagersTable;
     private SyncPane syncPane;
     private EditorPanel editorPanel;
-    private ViewGst viewGStreamer;
+    private ViewCppPlayer viewCP;
     private AssEditor assEditor;
     private KaraokeDisplay karaokeDisplay;
+    private CanvasPanel canvasPanel;
+    private DonePanel donePanel;
+    private HistoricPanel historicPanel;
+    private LayersPanel layersPanel;
+    private ToolsPanel toolsPanel;
 
     private ASS ass;
     private ISO_3166 flag1;
@@ -174,7 +180,7 @@ public class Exchange {
         }
         newASS.setInfos(ass.getInfos());
         newASS.setStyles(ass.getStyles());
-        getViewGst().getSubtitles().loadTrack(ASS.stringify(newASS));
+        getViewCP().getSubtitles().loadTrack(ASS.stringify(newASS));
     }
 
     private void initStyles(){
@@ -241,6 +247,46 @@ public class Exchange {
         this.karaokeDisplay = karaokeDisplay;
     }
 
+    public CanvasPanel getCanvasPanel() {
+        return canvasPanel;
+    }
+
+    public void setCanvasPanel(CanvasPanel canvasPanel) {
+        this.canvasPanel = canvasPanel;
+    }
+
+    public DonePanel getDonePanel() {
+        return donePanel;
+    }
+
+    public void setDonePanel(DonePanel donePanel) {
+        this.donePanel = donePanel;
+    }
+
+    public HistoricPanel getHistoricPanel() {
+        return historicPanel;
+    }
+
+    public void setHistoricPanel(HistoricPanel historicPanel) {
+        this.historicPanel = historicPanel;
+    }
+
+    public LayersPanel getLayersPanel() {
+        return layersPanel;
+    }
+
+    public void setLayersPanel(LayersPanel layersPanel) {
+        this.layersPanel = layersPanel;
+    }
+
+    public ToolsPanel getToolsPanel() {
+        return toolsPanel;
+    }
+
+    public void setToolsPanel(ToolsPanel toolsPanel) {
+        this.toolsPanel = toolsPanel;
+    }
+
     public AssStyle getCurrentStyle() {
         return currentStyle;
     }
@@ -301,12 +347,12 @@ public class Exchange {
         this.actors = actors;
     }
 
-    public ViewGst getViewGst() {
-        return viewGStreamer;
+    public ViewCppPlayer getViewCP() {
+        return viewCP;
     }
 
-    public void setViewGst(ViewGst viewGStreamer) {
-        this.viewGStreamer = viewGStreamer;
+    public void setViewCP(ViewCppPlayer viewCP) {
+        this.viewCP = viewCP;
     }
 
     public AssStylesCollection getCurrentStylesCollection() {

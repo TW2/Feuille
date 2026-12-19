@@ -72,9 +72,9 @@ public class SyncPane extends JPanel {
             long startUs = Math.round(exchange.getStartTime().getMsTime() * 1000d);
             long endUs = Math.round(exchange.getEndTime().getMsTime() * 1000d);
             if(startUs < endUs){
-                exchange.getViewGst().play(startUs, endUs);
+                exchange.getViewCP().play(startUs, endUs);
             }else{
-                exchange.getViewGst().play(0L, 0L);
+                exchange.getViewCP().play(0L, 0L);
             }
         });
         toolBar.add(btnPlay);
@@ -82,13 +82,13 @@ public class SyncPane extends JPanel {
         JButton btnPause = new JButton(Loader.fromResource(
                 "/images/carbon--pause-outline-filled.png", 16, 16));
         btnPause.setToolTipText("Pause");
-        btnPause.addActionListener(e -> exchange.getViewGst().pause());
+        btnPause.addActionListener(e -> exchange.getViewCP().pause());
         toolBar.add(btnPause);
 
         JButton btnStop = new JButton(Loader.fromResource(
                 "/images/carbon--stop-filled.png", 16, 16));
         btnStop.setToolTipText("Stop");
-        btnStop.addActionListener(e -> exchange.getViewGst().stop());
+        btnStop.addActionListener(e -> exchange.getViewCP().stop());
         toolBar.add(btnStop);
 
         JButton btnPlayBefore = new JButton(Loader.fromResource(
@@ -97,7 +97,7 @@ public class SyncPane extends JPanel {
         btnPlayBefore.addActionListener(e -> {
             long endUs = Math.round(exchange.getStartTime().getMsTime() * 1000d);
             long startUs = endUs - 500_000L;
-            exchange.getViewGst().play(startUs, endUs);
+            exchange.getViewCP().play(startUs, endUs);
         });
         toolBar.add(btnPlayBefore);
 
@@ -107,7 +107,7 @@ public class SyncPane extends JPanel {
         btnPlayBegin.addActionListener(e -> {
             long startUs = Math.round(exchange.getStartTime().getMsTime() * 1000d);
             long endUs = startUs + 500_000L;
-            exchange.getViewGst().play(startUs, endUs);
+            exchange.getViewCP().play(startUs, endUs);
         });
         toolBar.add(btnPlayBegin);
 
@@ -117,7 +117,7 @@ public class SyncPane extends JPanel {
         btnPlayEnd.addActionListener(e -> {
             long endUs = Math.round(exchange.getEndTime().getMsTime() * 1000d);
             long startUs = endUs - 500_000L;
-            exchange.getViewGst().play(startUs, endUs);
+            exchange.getViewCP().play(startUs, endUs);
         });
         toolBar.add(btnPlayEnd);
 
@@ -127,7 +127,7 @@ public class SyncPane extends JPanel {
         btnPlayAfter.addActionListener(e -> {
             long startUs = Math.round(exchange.getEndTime().getMsTime() * 1000d);
             long endUs = startUs + 500_000L;
-            exchange.getViewGst().play(startUs, endUs);
+            exchange.getViewCP().play(startUs, endUs);
         });
         toolBar.add(btnPlayAfter);
 

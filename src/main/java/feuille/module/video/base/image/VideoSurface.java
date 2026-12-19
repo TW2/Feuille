@@ -3,6 +3,9 @@ package feuille.module.video.base.image;
 import javax.swing.JComponent;
 import javax.swing.JLayeredPane;
 
+/**
+ * Made first by ChatGPT online
+ */
 public final class VideoSurface extends JLayeredPane {
 
     private final JComponent videoComponent;

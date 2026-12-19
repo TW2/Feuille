@@ -1,11 +1,9 @@
 package feuille.module.editor;
 
 import feuille.module.audio.SyncPane;
-import feuille.module.drawing.AssSketchpad;
 import feuille.module.editor.base.voyager.VoyagersTable;
-import feuille.module.video.ViewGst;
 import feuille.io.Exchange;
-import feuille.module.welcome.Welcome;
+import feuille.module.video.ViewCppPlayer;
 
 import javax.swing.*;
 import java.awt.*;
@@ -23,7 +21,7 @@ public class AssEditor extends JPanel {
     private final SyncPane syncPane;
     private final VoyagersTable voyagersTable;
     private final EditorPanel editorPanel;
-    private final ViewGst viewGst;
+    private final ViewCppPlayer viewCP;
     private final KaraokeDisplay karaokeDisplay;
 
     public AssEditor(Exchange exchange, int w, int h){
@@ -38,14 +36,14 @@ public class AssEditor extends JPanel {
         syncPane = new SyncPane(exchange);
         voyagersTable = new VoyagersTable(exchange);
         editorPanel = new EditorPanel(exchange);
-        viewGst = new ViewGst(exchange);
+        viewCP = new ViewCppPlayer(exchange);
         karaokeDisplay = new KaraokeDisplay(exchange);
 
         exchange.setAssEditor(this);
         exchange.setSyncPane(syncPane);
         exchange.setVoyagersTable(voyagersTable);
         exchange.setEditorPanel(editorPanel);
-        exchange.setViewGst(viewGst);
+        exchange.setViewCP(viewCP);
         exchange.setKaraokeDisplay(karaokeDisplay);
 
         // =============================================
@@ -70,7 +68,7 @@ public class AssEditor extends JPanel {
         JPanel topPanel = new JPanel(new GridLayout(1, 2, 2, 2));
         // in TOP: left >> view ; right >> sync pane + editor
         JPanel innerTopRightPanel = new JPanel(new GridLayout(2, 1, 2, 2));
-        topPanel.add(viewGst);
+        topPanel.add(viewCP);
         topPanel.add(innerTopRightPanel);
         innerTopRightPanel.add(syncPane);
         innerTopRightPanel.add(editKaraPane);
@@ -122,8 +120,8 @@ public class AssEditor extends JPanel {
         return editorPanel;
     }
 
-    public ViewGst getViewGst() {
-        return viewGst;
+    public ViewCppPlayer getViewCP() {
+        return viewCP;
     }
 
     public KaraokeDisplay getKaraokeDisplay() {

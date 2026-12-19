@@ -333,10 +333,12 @@ public class SettingsDialog extends JDialog {
     }
 
     public void setUserSettingsPath(String userSettingsPath) {
-        tfUserSettingsPath.setText(
-                userSettingsPath.equalsIgnoreCase("null") ?
-                        "/settings" : userSettingsPath
-        );
+        if(userSettingsPath == null || (tfUserSettingsPath != null && userSettingsPath.equalsIgnoreCase("null"))) {
+            tfUserSettingsPath.setText("/settings");
+        }else{
+            assert tfUserSettingsPath != null;
+            tfUserSettingsPath.setText(userSettingsPath);
+        }
     }
 
     // -- Database settings -----------------------------------

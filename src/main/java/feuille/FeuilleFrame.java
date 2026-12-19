@@ -1,6 +1,8 @@
 package feuille;
 
+import feuille.dialog.AboutDialog;
 import feuille.dialog.SettingsDialog;
+import feuille.io.Clipboard;
 import feuille.io.Settings;
 import feuille.io.SettingsType;
 import feuille.module.drawing.AssSketchpad;
@@ -18,6 +20,7 @@ import feuille.filefilter.SSAFileFilter;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.awt.geom.Point2D;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +45,9 @@ public class FeuilleFrame extends JFrame {
     private final JMenu assEditorMenu;
 
     private String saveAssFile = null;
+    //TODO: Put the following parameter to settings (useExactNumber)
+    //UseExactNumber is used in result ass commands
+    private boolean useExactNumber;
 
     public FeuilleFrame() throws HeadlessException {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -74,6 +80,8 @@ public class FeuilleFrame extends JFrame {
 
         setOnTop(welcome);
 
+        useExactNumber = true;
+
         welcomeMenu = getWelcomeMenu();
         sketchpadMenu = getSketchpadMenu();
         assEditorMenu = getAssEditorMenu();
@@ -94,7 +102,7 @@ public class FeuilleFrame extends JFrame {
             public void windowClosing(WindowEvent e) {
                 super.windowClosing(e);
                 Settings.saveSettings(settings);
-                exchange.getViewGst().free();
+                exchange.getViewCP().free();
             }
         });
 
@@ -168,19 +176,37 @@ public class FeuilleFrame extends JFrame {
         mLicense.addActionListener(this::mLicenseActionPerformed);
         mnuWelcome.add(mLicense);
 
-        JMenuItem mLicenseFF = new JMenuItem(Loader.language("menu.welcome.licf", "Show FFmpeg license"));
-        mLicenseFF.addActionListener(this::mLicenseFFActionPerformed);
-        mnuWelcome.add(mLicenseFF);
-
-        JMenuItem mLicenseASS = new JMenuItem(Loader.language("menu.welcome.lica", "Show libass license"));
-        mLicenseASS.addActionListener(this::mLicenseASSActionPerformed);
-        mnuWelcome.add(mLicenseASS);
+        JMenuItem mAbout = new JMenuItem(Loader.language("menu.welcome.about", "About"));
+        mAbout.addActionListener(e -> {
+            AboutDialog aboutDialog = new AboutDialog(exchange);
+            aboutDialog.showDialog();
+        });
+        mnuWelcome.add(mAbout);
 
         return(mnuWelcome);
     }
 
     private JMenu getSketchpadMenu() {
-        return(new JMenu(Loader.language("menu.drawing", "Sketchpad")));
+        JMenu mSketchpad = new JMenu(Loader.language("menu.drawing", "Sketchpad"));
+
+        JMenuItem mNew = new JMenuItem(Loader.language("menu.drawing.new", "Clear the sketchpad"));
+        mNew.addActionListener(this::mSketchpadNewActionPerformed);
+        mSketchpad.add(mNew);
+
+        mSketchpad.add(new JSeparator());
+
+        JMenuItem mCopyCommands = new JMenuItem(Loader.language("menu.drawing.copy", "Copy commands to Clipboard"));
+        mCopyCommands.addActionListener(this::mSketchpadCopyCommandsActionPerformed);
+        mSketchpad.add(mCopyCommands);
+
+        mSketchpad.add(new JSeparator());
+
+        JCheckBoxMenuItem mUseExactNumber = new JCheckBoxMenuItem(Loader.language("menu.drawing.useExactNumber", "Use Exact Number"));
+        mUseExactNumber.addActionListener(this::mSketchpadUseExactNumberOnlyActionPerformed);
+        mUseExactNumber.setSelected(useExactNumber);
+        mSketchpad.add(mUseExactNumber);
+
+        return mSketchpad;
     }
 
     private JMenu getAssEditorMenu(){
@@ -286,14 +312,6 @@ public class FeuilleFrame extends JFrame {
         displayWelcomeDocument(file);
     }
 
-    public void mLicenseFFActionPerformed(ActionEvent event) {
-        welcome.setURL("https://ffmpeg.org/legal.html");
-    }
-
-    public void mLicenseASSActionPerformed(ActionEvent event) {
-        welcome.setURL("https://github.com/libass/libass?tab=ISC-1-ov-file");
-    }
-
     private void displayWelcomeDocument(File file){
         if(!file.exists()) return;
         try(BufferedReader br = new BufferedReader(new FileReader(file))){
@@ -306,6 +324,24 @@ public class FeuilleFrame extends JFrame {
         } catch (IOException e) {
             Loader.consoleErr(e.getMessage());
         }
+    }
+
+    public void mSketchpadNewActionPerformed(ActionEvent event){
+        exchange.getHistoricPanel().getHistories().clear();
+        exchange.getCanvasPanel().resetInsertPoint();
+        exchange.getHistoricPanel().updateHistories();
+    }
+
+    public void mSketchpadCopyCommandsActionPerformed(ActionEvent event){
+        if(exchange.getHistoricPanel().getHistories().isEmpty()) return;
+        if(exchange.getHistoricPanel().getHistories().getLast().getShapes().isEmpty()) return;
+        Clipboard.copyString(exchange.getHistoricPanel().getHistories().getLast().toAssDrawingTags(useExactNumber));
+    }
+
+    public void mSketchpadUseExactNumberOnlyActionPerformed(ActionEvent event){
+        JCheckBoxMenuItem chkUseExactNumber = (JCheckBoxMenuItem) event.getSource();
+        useExactNumber = !useExactNumber;
+        chkUseExactNumber.setSelected(useExactNumber);
     }
 
     public void mNewASSActionPerformed(ActionEvent event){
@@ -363,7 +399,7 @@ public class FeuilleFrame extends JFrame {
                     15_000L
             );
             // Set video
-            exchange.getViewGst().openMedia(fileChooser.getSelectedFile().getAbsolutePath());
+            exchange.getViewCP().openMedia(fileChooser.getSelectedFile().getAbsolutePath());
         }
     }
 
@@ -380,7 +416,7 @@ public class FeuilleFrame extends JFrame {
                     15_000L
             );
             // Set video
-            exchange.getViewGst().openMedia(fileChooser.getSelectedFile().getAbsolutePath());
+            exchange.getViewCP().openMedia(fileChooser.getSelectedFile().getAbsolutePath());
         }
     }
 

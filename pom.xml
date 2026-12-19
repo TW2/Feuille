@@ -72,7 +72,7 @@
         <dependency>
             <groupId>org.xerial</groupId>
             <artifactId>sqlite-jdbc</artifactId>
-            <version>3.53.0.0</version>
+            <version>3.55.0.0</version>
         </dependency>
 
         <!-- Source: https://mvnrepository.com/artifact/net.java.dev.jna/jna -->
@@ -104,14 +104,6 @@
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-web</artifactId>
             <version>28-ea+12</version>
-            <scope>compile</scope>
-        </dependency>
-
-        <!-- Source: https://mvnrepository.com/artifact/org.freedesktop.gstreamer/gst1-java-core -->
-        <dependency>
-            <groupId>org.freedesktop.gstreamer</groupId>
-            <artifactId>gst1-java-core</artifactId>
-            <version>1.4.0</version>
             <scope>compile</scope>
         </dependency>
 
@@ -189,6 +181,13 @@
             <groupId>com.fifesoft</groupId>
             <artifactId>rsyntaxtextarea</artifactId>
             <version>4.0.1</version>
+        </dependency>
+
+        <!-- Source: https://mvnrepository.com/artifact/com.github.weisj/jsvg -->
+        <dependency>
+            <groupId>com.github.weisj</groupId>
+            <artifactId>jsvg</artifactId>
+            <version>2.2.0</version>
         </dependency>
 
     </dependencies>

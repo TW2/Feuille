@@ -12,7 +12,7 @@ The current version (v0.6) is not ready for a release, please use v0.5. If you w
 - FFmpeg
 - FFprobe
 - libass (libass_jna.c)
-- GStreamer 1.x
+- ffp (libffp_native.c)
 
 ### CMake:
 To build ```libass_jna``` (so/dll/dylib) you must have cmake. libass must be installed in your compile system (cmake) or in your system like in linux.

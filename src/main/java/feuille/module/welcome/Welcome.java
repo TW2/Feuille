@@ -19,14 +19,14 @@ public class Welcome extends JPanel {
     private final JFXPanel fxPanel;
     private WebEngine engine;
 
-    public Welcome(Exchange exchange, int w, int h) {
+    public Welcome(Exchange exchange) {
         this.exchange = exchange;
-        setSize(w, h);
+        setSize(exchange.getMainFrameSize().width, exchange.getMainFrameSize().height - 60);
 
         setBackground(DrawColor.dark_blue.getColor());
         setLayout(new FlowLayout(FlowLayout.CENTER));
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setPreferredSize(new Dimension(800, h - 70));
+        panel.setPreferredSize(new Dimension(800, exchange.getMainFrameSize().height - 72));
         add(panel);
 
         fxPanel = new JFXPanel();
@@ -49,7 +49,7 @@ public class Welcome extends JPanel {
     }
 
     public void forceResize(int w, int h) {
-        setSize(w, h);
+        setSize(w, h - 60);
         updateUI();
     }
 

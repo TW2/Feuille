@@ -64,17 +64,17 @@ public class FeuilleFrame extends JFrame {
         components = new ArrayList<>();
 
         // index 0 : 1
-        welcome = new Welcome(exchange, 1920, 1000);
+        welcome = new Welcome(exchange);
         embedPanel.add(welcome, 0);
         components.add(welcome);
 
         // index 1 : 2
-        sketchpad = new AssSketchpad(exchange, 1920, 1000);
+        sketchpad = new AssSketchpad(exchange);
         embedPanel.add(sketchpad, 1);
         components.add(sketchpad);
 
         // index 2 : 3
-        assEditor = new AssEditor(exchange, 1920, 1000);
+        assEditor = new AssEditor(exchange);
         embedPanel.add(assEditor, 2);
         components.add(assEditor);
 
@@ -327,15 +327,17 @@ public class FeuilleFrame extends JFrame {
     }
 
     public void mSketchpadNewActionPerformed(ActionEvent event){
-        exchange.getHistoricPanel().getHistories().clear();
+        if(exchange.getHistoricPanel().getCurrentLayer() == null) return;
+        exchange.getHistoricPanel().getCurrentLayer().getShapes().clear();
+        exchange.getHistoricPanel().getCurrentLayer().getPoints().clear();
+        exchange.getHistoricPanel().getCurrentLayer().setIndex(-1);
         exchange.getCanvasPanel().resetInsertPoint();
-        exchange.getHistoricPanel().updateHistories();
     }
 
     public void mSketchpadCopyCommandsActionPerformed(ActionEvent event){
-        if(exchange.getHistoricPanel().getHistories().isEmpty()) return;
-        if(exchange.getHistoricPanel().getHistories().getLast().getShapes().isEmpty()) return;
-        Clipboard.copyString(exchange.getHistoricPanel().getHistories().getLast().toAssDrawingTags(useExactNumber));
+        if(exchange.getHistoricPanel().getCurrentLayer() == null) return;
+        if(exchange.getHistoricPanel().getCurrentLayer().getShapes().isEmpty()) return;
+        Clipboard.copyString(exchange.getHistoricPanel().getCurrentLayer().toAssDrawingTags(useExactNumber));
     }
 
     public void mSketchpadUseExactNumberOnlyActionPerformed(ActionEvent event){

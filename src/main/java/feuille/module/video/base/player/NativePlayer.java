@@ -2,17 +2,20 @@ package feuille.module.video.base.player;
 
 import com.sun.jna.Library;
 import com.sun.jna.Native;
+import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
-import com.sun.jna.ptr.DoubleByReference;
 import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.ptr.LongByReference;
+
+import java.io.File;
+import java.util.Objects;
 
 /**
  * Made first by Copilot on VSCODE
  */
 public interface NativePlayer extends Library {
 
-    NativePlayer INSTANCE = Native.load("ffp_native", NativePlayer.class);
+    NativePlayer INSTANCE = Loader.loadPlayer();
 
     Pointer ffp_player_open(String path, long startTimeUs, long stopTimeUs, byte[] error, int errorCapacity);
 
@@ -62,4 +65,35 @@ public interface NativePlayer extends Library {
 
     void ffp_player_close(Pointer player);
 
+    class Loader {
+        // The raw library
+        private final NativePlayer player;
+
+        private Loader() {
+            // OS choices
+            String osName = System.getProperty("os.name");
+            int platform = Platform.getOSType();
+            switch(platform) {
+                case Platform.LINUX -> osName = "linux";
+                case Platform.WINDOWS -> osName = "windows";
+                case Platform.MAC -> osName = "mac";
+            }
+
+            // External path
+            File folder = new File(Objects.requireNonNull(NativePlayer.class.getResource("/ext")).getPath());
+
+            // The path where the shared library is
+            String libPath = new File(folder, osName).getPath();
+
+            // The linkage
+            System.setProperty("jna.library.path", libPath);
+
+            // The instance
+            player = Native.load("ffp_native", NativePlayer.class);
+        }
+
+        static NativePlayer loadPlayer() {
+            return new NativePlayer.Loader().player;
+        }
+    }
 }

@@ -15,13 +15,13 @@ import java.util.List;
 
 public class LayersList extends JPanel {
 
-    private final Exchange exchange;
+    private static Exchange exchange;
 
     private int offset = 0;
     private final List<Item> layers = new ArrayList<>();
 
     public LayersList(Exchange exchange) {
-        this.exchange = exchange;
+        LayersList.exchange = exchange;
         setDoubleBuffered(true);
 
         addMouseListener(new MouseAdapter() {
@@ -36,6 +36,7 @@ public class LayersList extends JPanel {
                         item.changeLayerColor(point, new Rectangle(3, 3 + (25 * yItems), 40, 19));
                         boolean selected = item.isItemSelected(point, new Rectangle(3, 25 * yItems, 230, 25));
                         item.setSelected(selected);
+                        if(selected) exchange.getHistoricPanel().setCurrentLayer(item.getLayer());
 
                         yItems++;
                     }
@@ -107,7 +108,7 @@ public class LayersList extends JPanel {
         private final SVGDocument linkOn;
 
         public Item(Color color, String text) {
-            layer = new Layer();
+            layer = new Layer(exchange);
             this.color = color;
             this.text = text;
             selected = false;

@@ -24,9 +24,9 @@ public class AssEditor extends JPanel {
     private final ViewCppPlayer viewCP;
     private final KaraokeDisplay karaokeDisplay;
 
-    public AssEditor(Exchange exchange, int w, int h){
+    public AssEditor(Exchange exchange){
         this.exchange = exchange;
-        setSize(w, h);
+        setSize(exchange.getMainFrameSize().width, exchange.getMainFrameSize().height - 60);
 
         // Bottom panel >> editor + inner
         JPanel bottomPanel = new JPanel(new BorderLayout());
@@ -50,7 +50,7 @@ public class AssEditor extends JPanel {
         // JLayeredPane >> EditorPane or KaraokeDisplay
         // =============================================
         editKaraPane = new JLayeredPane();
-        editKaraPane.setPreferredSize(new Dimension(w / 2, h / 4));
+        editKaraPane.setPreferredSize(new Dimension(exchange.getMainFrameSize().width / 2, (exchange.getMainFrameSize().height - 70) / 4));
         editKaraPaneList = new ArrayList<>();
         // index 0 : 1
         editKaraPane.add(editorPanel, 0);
@@ -87,7 +87,7 @@ public class AssEditor extends JPanel {
     }
 
     public void forceResize(int w, int h) {
-        setSize(w, h);
+        setSize(w, h - 60);
         updateUI();
     }
 

@@ -61,9 +61,9 @@ public class CanvasPanel extends JPanel {
             public void mouseMoved(MouseEvent e) {
                 mousePoint.setLocation(e.getPoint());
                 if(editMode){
-                    if(exchange.getHistoricPanel().getHistories().isEmpty()) return;
-                    if(exchange.getHistoricPanel().getHistories().getLast().getShapes().isEmpty()) return;
-                    for(AShape shape : exchange.getHistoricPanel().getHistories().getLast().getShapes()) {
+                    if(exchange.getHistoricPanel().getCurrentLayer() == null) return;
+                    if(exchange.getHistoricPanel().getCurrentLayer().getShapes().isEmpty()) return;
+                    for(AShape shape : exchange.getHistoricPanel().getCurrentLayer().getShapes()) {
                         if(shape.getChangedStart() != null) shape.setChangedStart(e.getPoint());
                         if(shape.getChangedEnd() != null) shape.setChangedEnd(e.getPoint());
                         if(shape.getChangedControlPoint() != null) shape.setChangedControlPoint(e.getPoint());
@@ -89,7 +89,6 @@ public class CanvasPanel extends JPanel {
                         case Cubic -> onClickCubic(e.getPoint());
                         case Spline -> onClickSpline(e.getPoint());
                     }
-                    exchange.getHistoricPanel().updateHistories();
                     repaint();
                 }else if(e.getButton() == MouseEvent.BUTTON2) {
                     // Middle
@@ -181,11 +180,11 @@ public class CanvasPanel extends JPanel {
         r2d2.drawString(sPointerY, mousePoint.x < width / 2 ? mousePoint.x + 15 : mousePoint.x - 5 - sPointerYWidth, mousePoint.y < height / 2 ? mousePoint.y + 25 + sPointerYHeight : mousePoint.y - 5);
         r2d2.dispose();
 
-        if(insertPoint != null && !exchange.getHistoricPanel().getHistories().isEmpty()) {
+        if(insertPoint != null && exchange.getHistoricPanel().getCurrentLayer() != null && !exchange.getHistoricPanel().getCurrentLayer().getShapes().isEmpty()) {
             g2d.setColor(editMode ? DrawColor.yellow.getColor(0.3f) : DrawColor.green.getColor(0.3f));
-            g2d.fill(exchange.getHistoricPanel().getPath());
+            g2d.fill(exchange.getHistoricPanel().getPath(exchange.getHistoricPanel().getCurrentLayer()));
 
-            for(AShape sh : exchange.getHistoricPanel().getHistories().getLast().getShapes()) {
+            for(AShape sh : exchange.getHistoricPanel().getCurrentLayer().getShapes()) {
                 if(editMode){
                     sh.drawEditMode(g2d);
                 }else{
@@ -202,8 +201,8 @@ public class CanvasPanel extends JPanel {
     private void onClickCursor(Point currentPoint){
         editMode = !editMode;
         try{
-            for(int i=0; i<exchange.getHistoricPanel().getHistories().getLast().getShapes().size(); i++) {
-                AShape shape = exchange.getHistoricPanel().getHistories().getLast().getShapes().get(i);
+            for(int i=0; i<exchange.getHistoricPanel().getCurrentLayer().getShapes().size(); i++) {
+                AShape shape = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i);
                 switch(shape){
                     case Move v -> {
                         if(AShape.isSame(currentPoint, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20) && editMode) {
@@ -212,8 +211,8 @@ public class CanvasPanel extends JPanel {
                         }else if(!editMode && AShape.isSame(pointForEditMode, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20)) {
                             v.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
                             v.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i+1 < exchange.getHistoricPanel().getHistories().getLast().getShapes().size()) {
-                                AShape sh = exchange.getHistoricPanel().getHistories().getLast().getShapes().get(i+1);
+                            if(i+1 < exchange.getHistoricPanel().getCurrentLayer().getShapes().size()) {
+                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i+1);
                                 switch(sh){
                                     case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
                                     case Line w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
@@ -239,7 +238,7 @@ public class CanvasPanel extends JPanel {
                         }else if(!editMode && changeRange == 1 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20)) {
                             v.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
                             if(i-1 >= 0) {
-                                AShape sh = exchange.getHistoricPanel().getHistories().getLast().getShapes().get(i-1);
+                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i-1);
                                 switch(sh){
                                     case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
                                     case Line w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
@@ -251,8 +250,8 @@ public class CanvasPanel extends JPanel {
                             v.setChangedStart(null);
                         }else if(!editMode && changeRange == 2 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20)) {
                             v.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i+1 < exchange.getHistoricPanel().getHistories().getLast().getShapes().size()) {
-                                AShape sh = exchange.getHistoricPanel().getHistories().getLast().getShapes().get(i+1);
+                            if(i+1 < exchange.getHistoricPanel().getCurrentLayer().getShapes().size()) {
+                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i+1);
                                 switch(sh){
                                     case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
                                     case Line w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
@@ -283,7 +282,7 @@ public class CanvasPanel extends JPanel {
                         }else if(!editMode && changeRange == 1 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20)) {
                             v.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
                             if(i-1 >= 0) {
-                                AShape sh = exchange.getHistoricPanel().getHistories().getLast().getShapes().get(i-1);
+                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i-1);
                                 switch(sh){
                                     case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
                                     case Line w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
@@ -298,8 +297,8 @@ public class CanvasPanel extends JPanel {
                             v.setChangedControlPoint(null);
                         }else if(!editMode && changeRange == 2 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20)) {
                             v.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i+1 < exchange.getHistoricPanel().getHistories().getLast().getShapes().size()) {
-                                AShape sh = exchange.getHistoricPanel().getHistories().getLast().getShapes().get(i+1);
+                            if(i+1 < exchange.getHistoricPanel().getCurrentLayer().getShapes().size()) {
+                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i+1);
                                 switch(sh){
                                     case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
                                     case Line w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
@@ -335,7 +334,7 @@ public class CanvasPanel extends JPanel {
                         }else if(!editMode && changeRange == 1 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20)) {
                             v.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
                             if(i-1 >= 0) {
-                                AShape sh = exchange.getHistoricPanel().getHistories().getLast().getShapes().get(i-1);
+                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i-1);
                                 switch(sh){
                                     case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
                                     case Line w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
@@ -353,8 +352,8 @@ public class CanvasPanel extends JPanel {
                             v.setChangedControlPoint2(null);
                         }else if(!editMode && changeRange == 2 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20)) {
                             v.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i+1 < exchange.getHistoricPanel().getHistories().getLast().getShapes().size()) {
-                                AShape sh = exchange.getHistoricPanel().getHistories().getLast().getShapes().get(i+1);
+                            if(i+1 < exchange.getHistoricPanel().getCurrentLayer().getShapes().size()) {
+                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i+1);
                                 switch(sh){
                                     case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
                                     case Line w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
@@ -380,9 +379,7 @@ public class CanvasPanel extends JPanel {
             Move v = new Move(exchange, Move.Type.M);
             v.setStart(new RPoint(currentPoint.x, currentPoint.y));
             v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
-            History h = new History(exchange);
-            h.add(v);
-            exchange.getHistoricPanel().getHistories().add(h);
+            exchange.getHistoricPanel().getCurrentLayer().add(v);
         }catch(Exception _){
 
         }
@@ -393,9 +390,7 @@ public class CanvasPanel extends JPanel {
             Move v = new Move(exchange, Move.Type.N);
             v.setStart(new RPoint(insertPoint.x, insertPoint.y));
             v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
-            History h = exchange.getHistoricPanel().getHistories().getLast();
-            h.add(v);
-            exchange.getHistoricPanel().getHistories().add(h);
+            exchange.getHistoricPanel().getCurrentLayer().add(v);
             insertPoint = currentPoint;
         }catch(Exception _){
 
@@ -407,9 +402,7 @@ public class CanvasPanel extends JPanel {
             Line v = new Line(exchange);
             v.setStart(new RPoint(insertPoint.x, insertPoint.y));
             v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
-            History h = exchange.getHistoricPanel().getHistories().getLast();
-            h.add(v);
-            exchange.getHistoricPanel().getHistories().add(h);
+            exchange.getHistoricPanel().getCurrentLayer().add(v);
             insertPoint = currentPoint;
         }catch(Exception _){
 
@@ -422,9 +415,7 @@ public class CanvasPanel extends JPanel {
             v.setStart(new RPoint(insertPoint.x, insertPoint.y));
             v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
             v.setControlPoint(new QPoint(insertPoint.x - ((insertPoint.x - currentPoint.x) / 2d), insertPoint.y - ((insertPoint.y - currentPoint.y) / 2d)));
-            History h = exchange.getHistoricPanel().getHistories().getLast();
-            h.add(v);
-            exchange.getHistoricPanel().getHistories().add(h);
+            exchange.getHistoricPanel().getCurrentLayer().add(v);
             insertPoint = currentPoint;
         }catch(Exception _){
 
@@ -438,9 +429,7 @@ public class CanvasPanel extends JPanel {
             v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
             v.setControlPoint1(new CPoint(insertPoint.x - ((insertPoint.x - currentPoint.x) / 3d), insertPoint.y - ((insertPoint.y - currentPoint.y) / 3d)));
             v.setControlPoint2(new CPoint(insertPoint.x - ((insertPoint.x - currentPoint.x) * 2 / 3d), insertPoint.y - ((insertPoint.y - currentPoint.y) * 2 / 3d)));
-            History h = exchange.getHistoricPanel().getHistories().getLast();
-            h.add(v);
-            exchange.getHistoricPanel().getHistories().add(h);
+            exchange.getHistoricPanel().getCurrentLayer().add(v);
             insertPoint = currentPoint;
         }catch(Exception _){
 

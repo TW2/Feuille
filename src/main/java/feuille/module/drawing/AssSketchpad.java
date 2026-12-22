@@ -17,9 +17,9 @@ public class AssSketchpad extends JPanel {
     private final HistoricPanel historicPanel;
     private final LayersPanel layersPanel;
 
-    public AssSketchpad(Exchange exchange, int w, int h) {
+    public AssSketchpad(Exchange exchange) {
         this.exchange = exchange;
-        setSize(w, h);
+        setSize(exchange.getMainFrameSize().width, exchange.getMainFrameSize().height - 60);
 
         setLayout(new BorderLayout());
 
@@ -49,7 +49,8 @@ public class AssSketchpad extends JPanel {
     }
 
     public void forceResize(int w, int h) {
-        setSize(w, h);
+        setSize(w, h - 60);
+        updateUI();
     }
 
     public CanvasPanel getCanvasPanel() {

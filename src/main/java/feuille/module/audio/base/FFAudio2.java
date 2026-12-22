@@ -16,7 +16,7 @@ public class FFAudio2 {
 
     public BufferedImage getImage(long ms, boolean isSpectrum){
         File app = new File(new File("").getAbsolutePath());
-        File folder = new File(app + "/settings/audio");
+        File folder = new File(app + "/settings/db");
 
         WaveDB db;
 

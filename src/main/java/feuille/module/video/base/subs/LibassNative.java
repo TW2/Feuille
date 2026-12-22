@@ -6,6 +6,7 @@ import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
 
 import java.io.File;
+import java.util.Objects;
 
 /** JNA mapping for the small C ABI in native/libass_jna.c. */
 interface LibassNative extends Library {
@@ -34,11 +35,7 @@ interface LibassNative extends Library {
 			}
 
 			// External path
-			File app = new File(new File("").getAbsolutePath());
-			File folder = new File(app.getPath() +
-					File.separator + "settings" +
-					File.separator + "dependencies"
-			);
+			File folder = new File(Objects.requireNonNull(LibassNative.class.getResource("/ext")).getPath());
 
 			// The path where the shared library is
 			String libPath = new File(folder, osName).getPath();

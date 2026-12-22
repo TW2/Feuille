@@ -40,10 +40,11 @@ public abstract class APoint extends AShape {
         point.setLocation(point.getX(), y);
     }
 
-    public Point2D getPoint() {
+    public Point2D getPoint2D() {
         return point;
     }
-    public void setPoint(Point2D point) {
+
+    public void setPoint2D(Point2D point) {
         this.point = point;
     }
 

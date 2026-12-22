@@ -66,8 +66,6 @@ public class PlaybackSession implements AutoCloseable {
             Runnable onFinished) throws IOException {
         NativePlayer api;
         try {
-            String jnaPath = Objects.requireNonNull(PlaybackSession.class.getResource("/ffp")).getPath();
-            System.setProperty("jna.library.path", jnaPath);
             api = NativePlayer.INSTANCE;
         } catch (LinkageError error) {
             throw new IOException("Could not load ffp_native; check jna.library.path", error);

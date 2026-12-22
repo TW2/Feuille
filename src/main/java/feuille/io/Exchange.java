@@ -13,6 +13,7 @@ import feuille.module.editor.EditorPanel;
 import feuille.module.video.ViewCppPlayer;
 import feuille.util.ISO_3166;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -197,6 +198,10 @@ public class Exchange {
 
     public void setMainFrame(FeuilleFrame mainFrame) {
         this.mainFrame = mainFrame;
+    }
+
+    public Dimension getMainFrameSize() {
+        return mainFrame.getSize();
     }
 
     public Settings getSettings() {

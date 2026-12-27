@@ -27,7 +27,14 @@ public class WaitFrame extends JFrame implements Runnable {
         getContentPane().add(progressLabel, BorderLayout.SOUTH);
 
         setTitle("Wait");
-        setPreferredSize(new Dimension(500, 50));
+        if(System.getProperty("os.name").toLowerCase().contains("linux")) {
+            setPreferredSize(new Dimension(500, 50));
+        }else if(System.getProperty("os.name").toLowerCase().contains("windows")) {
+            setPreferredSize(new Dimension(500, 90));
+            progressLabel.setPreferredSize(new Dimension(500, 20));
+        }else if(System.getProperty("os.name").toLowerCase().contains("mac")) {
+            setPreferredSize(new Dimension(500, 70));
+        }
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setResizable(false);
         pack();

@@ -75,7 +75,7 @@ public interface NativePlayer extends Library {
             int platform = Platform.getOSType();
             switch(platform) {
                 case Platform.LINUX -> osName = "linux";
-                case Platform.WINDOWS -> osName = "windows";
+                case Platform.WINDOWS -> osName = "win32-x86-64";
                 case Platform.MAC -> osName = "mac";
             }
 

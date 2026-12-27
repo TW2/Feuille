@@ -29,7 +29,7 @@ public class WaveDB {
     public boolean create() {
         try(Connection c = Database.connect(dbPath)){
             c.createStatement().executeUpdate(String.format(
-                    "create table %s (ms integer, image blob)",
+                    "create table if not exists %s (ms integer, image blob)",
                     tableName
             ));
         } catch (SQLException e) {

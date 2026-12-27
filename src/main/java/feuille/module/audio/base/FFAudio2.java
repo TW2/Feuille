@@ -7,21 +7,15 @@ import java.awt.image.BufferedImage;
 
 public class FFAudio2 {
 
-    private final Exchange exchange;
+    private final WaveDB forWaveform;
+    private final WaveDB forSpectrum;
 
     public FFAudio2(Exchange exchange){
-        this.exchange = exchange;
+        forWaveform = new WaveDB(exchange, "audio");
+        forSpectrum = new WaveDB(exchange, "spectrum");
     }
 
     public BufferedImage getImage(long ms, boolean isSpectrum){
-        WaveDB db;
-
-        if(isSpectrum){
-            db = new WaveDB(exchange, "spectrum");
-        }else{
-            db = new WaveDB(exchange, "audio");
-        }
-
-        return db.get(ms);
+        return isSpectrum ? forSpectrum.get(ms) : forWaveform.get(ms);
     }
 }

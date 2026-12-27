@@ -144,28 +144,29 @@ public class Settings {
     //==================================================================================================================
 
     private void firstRun(){
-        File file = new File(applicationStartPath, "settings");
+        File file = new File(applicationStartPath, "settings").getAbsoluteFile();
+        Loader.consoleInfo("Try to create directory: " + file.getAbsolutePath());
         boolean ok = file.mkdirs();
         if(ok) Loader.consoleInfo("Settings directory created");
-        if(!ok) System.exit(-1);
 
-        File databaseFolder = new File(file, "db");
+        File databaseFolder = new File(file, "db").getAbsoluteFile();
+        Loader.consoleInfo("Try to create directory: " + databaseFolder.getAbsolutePath());
         boolean ok1 = databaseFolder.mkdir();
         if(ok1) Loader.consoleInfo("Database folder created");
-        if(!ok1) System.exit(-1);
 
-        File scriptsFolder = new File(file, "scripts");
+        File scriptsFolder = new File(file, "scripts").getAbsoluteFile();
+        Loader.consoleInfo("Try to create directory: " + scriptsFolder.getAbsolutePath());
         boolean ok2 = scriptsFolder.mkdir();
         if(ok2) Loader.consoleInfo("Scripts folder created");
-        if(!ok2) System.exit(-1);
 
-        File previewFolder = new File(file, "preview");
+        File previewFolder = new File(file, "preview").getAbsoluteFile();
+        Loader.consoleInfo("Try to create directory: " + previewFolder.getAbsolutePath());
         boolean ok3 = previewFolder.mkdir();
         if(ok3) Loader.consoleInfo("Preview folder created");
-        if(!ok3) System.exit(-1);
 
         if(getOs().equalsIgnoreCase("Windows")) {
             File windowsFolder = new File(file, "windows");
+            Loader.consoleInfo("Try to create directory: " + windowsFolder.getAbsolutePath());
             boolean ok4 = windowsFolder.mkdir();
             if(ok4) Loader.consoleInfo("Windows folder created");
             if(!ok4) System.exit(-1);
@@ -195,6 +196,8 @@ public class Settings {
         // Define theme (default: FlatLaf Light)
         Theme<? extends FlatLaf> theme = new Theme<>(new FlatLightLaf(), ThemeType.Light);
         putParameter(SettingsType.Theme, theme.getName());
+
+        saveSettings(this);
 
         if(getOs().equalsIgnoreCase("Windows")) {
             Loader.dialogInfo("Don't forget to download FFmpeg (ffmpeg.exe and ffprobe.exe)\nand put them into [app directory]/settings/windows/ folder.\nFeuille will not load some functionalities without them!");

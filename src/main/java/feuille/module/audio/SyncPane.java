@@ -253,7 +253,7 @@ public class SyncPane extends JPanel {
             // WAVEFORM - WAVEFORM - WAVEFORM - WAVEFORM - WAVEFORM - WAV
             //===========================================================
             File app = new File(new File("").getAbsolutePath());
-            File folder = new File(app + "/settings/audio");
+            File folder = new File(app + "/settings/db");
             if(!folder.exists()){
                 boolean created = folder.mkdirs();
             }
@@ -261,7 +261,7 @@ public class SyncPane extends JPanel {
             long msDuration = 0L;
 
             try{
-                File outFile = new File( app + "/settings/audio/out.tmp");
+                File outFile = new File( app + "/settings/db/out.tmp");
                 if(!outFile.exists()) outFile.delete();
                 ProcessBuilder pb = new ProcessBuilder(
                         "ffprobe",

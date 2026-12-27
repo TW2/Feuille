@@ -34,8 +34,8 @@ public class RandomLine extends XfxAbstract {
                 for(int j=0; j<syl.getLetters().size(); j++){
                     s1 = replaceVariables(s1, i, j);
                 }
-                String s2 = doCalculation(s1);
-                sb.append("{").append(s2).append("}").append(syl.getSyllable());
+//                String s2 = doCalculation(s1);
+//                sb.append("{").append(s2).append("}").append(syl.getSyllable());
             }
             Voyager nVoyager = new Voyager();
             nVoyager.setLanguage(v.getLanguage());

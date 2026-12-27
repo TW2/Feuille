@@ -31,7 +31,7 @@ public class BasicLetters extends XfxAbstract {
                 for(int j=0; j<syl.getLetters().size(); j++){
                     String s = preset;
                     s = replaceVariables(s, i, j);
-                    s = doCalculation(s);
+//                    s = doCalculation(s);
                     Voyager nVoyager = new Voyager();
                     nVoyager.setLanguage(v.getLanguage());
                     AssEvent ae = v.getEvent();

@@ -34,7 +34,7 @@ public class PeriodLetters extends XfxAbstract {
                 for(int j=0; j<syl.getLetters().size(); j++){
                     String s = getCurrent(multi);
                     s = replaceVariables(s, i, j);
-                    s = doCalculation(s);
+//                    s = doCalculation(s);
                     Voyager nVoyager = new Voyager();
                     nVoyager.setLanguage(v.getLanguage());
                     AssEvent ae = v.getEvent();

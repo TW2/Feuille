@@ -6,7 +6,7 @@ import feuille.module.audio.SyncPane;
 import feuille.module.drawing.base.tool.*;
 import feuille.module.editor.AssEditor;
 import feuille.module.editor.KaraokeDisplay;
-import feuille.module.editor.base.MakeItAutomation;
+//import feuille.module.editor.base.MakeItAutomation;
 import feuille.module.editor.base.voyager.Voyager;
 import feuille.module.editor.base.voyager.VoyagersTable;
 import feuille.module.editor.EditorPanel;
@@ -47,7 +47,7 @@ public class Exchange {
     private final List<AssEffectsCollection> effectsCollections;
     private AssEffectsCollection currentEffectsCollection;
     private List<AssActor> actors;
-    private MakeItAutomation makeItAutomation;
+//    private MakeItAutomation makeItAutomation;
 
     public Exchange(Settings settings) {
         this.settings = settings;
@@ -63,9 +63,9 @@ public class Exchange {
         effectsCollections = new ArrayList<>();
         currentEffectsCollection = null;
         actors = new ArrayList<>();
-        makeItAutomation = new MakeItAutomation(this);
-        makeItAutomation.setPaths(settings);
-        makeItAutomation.reload();
+//        makeItAutomation = new MakeItAutomation(this);
+//        makeItAutomation.setPaths(settings);
+//        makeItAutomation.reload();
         initStyles();
     }
 
@@ -388,13 +388,13 @@ public class Exchange {
         this.currentEffectsCollection = currentEffectsCollection;
     }
 
-    public MakeItAutomation getMakeItAutomation() {
-        return makeItAutomation;
-    }
-
-    public void setMakeItAutomation(MakeItAutomation makeItAutomation) {
-        this.makeItAutomation = makeItAutomation;
-    }
+//    public MakeItAutomation getMakeItAutomation() {
+//        return makeItAutomation;
+//    }
+//
+//    public void setMakeItAutomation(MakeItAutomation makeItAutomation) {
+//        this.makeItAutomation = makeItAutomation;
+//    }
 
     public AssEvent getCurrentEvent() {
         return editorPanel.getCurrentEvent();

@@ -249,18 +249,28 @@ public class Settings {
     //==================================================================================================================
 
     private void applyTheme(FeuilleFrame parent, String saved){
-        Theme<? extends FlatLaf> theme = null;
-        for(Theme<? extends FlatLaf> th : new ThemeCollection()) {
-            if(th.getName().equalsIgnoreCase(saved)) {
-                theme = th;
-            }
-        }
-        if(theme == null) return;
         try{
-            UIManager.setLookAndFeel(theme.getLaf());
-            SwingUtilities.updateComponentTreeUI(parent);
-        }catch(Exception ex){
-            Loader.consoleErr(ex.getMessage());
+            Theme<? extends FlatLaf> theme = null;
+            for(Theme<? extends FlatLaf> th : new ThemeCollection()) {
+                if(th.getName().equalsIgnoreCase(saved)) {
+                    theme = th;
+                }
+            }
+            if(theme == null) return;
+            try{
+                UIManager.setLookAndFeel(theme.getLaf());
+                SwingUtilities.updateComponentTreeUI(parent);
+            }catch(Exception ex){
+                Loader.consoleErr(ex.getMessage());
+            }
+        }catch(Exception e){
+            Loader.consoleErr(e.getMessage());
+            try{
+                UIManager.setLookAndFeel(new FlatLightLaf());
+                SwingUtilities.updateComponentTreeUI(parent);
+            }catch(Exception ex){
+                Loader.consoleErr(ex.getMessage());
+            }
         }
     }
 

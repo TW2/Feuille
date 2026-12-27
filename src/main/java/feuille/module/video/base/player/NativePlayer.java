@@ -74,13 +74,14 @@ public interface NativePlayer extends Library {
             String osName = System.getProperty("os.name");
             int platform = Platform.getOSType();
             switch(platform) {
-                case Platform.LINUX -> osName = "linux";
+                case Platform.LINUX -> osName = "linux-x86-64";
                 case Platform.WINDOWS -> osName = "win32-x86-64";
                 case Platform.MAC -> osName = "mac";
             }
 
             // External path
-            File folder = new File(Objects.requireNonNull(NativePlayer.class.getResource("/ext")).getPath());
+            File app = new File(new File("").getAbsolutePath());
+            File folder = new File(app + File.separator + "settings" +  File.separator + "ext");
 
             // The path where the shared library is
             String libPath = new File(folder, osName).getPath();

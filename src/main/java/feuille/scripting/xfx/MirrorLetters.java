@@ -32,7 +32,7 @@ public class MirrorLetters extends XfxAbstract {
                 for(int j=0; j<syl.getLetters().size(); j++){
                     String s = getSymmetric(multi, j, syl.getLetters().size());
                     s = replaceVariables(s, i, j);
-                    s = doCalculation(s);
+//                    s = doCalculation(s);
                     Voyager nVoyager = new Voyager();
                     nVoyager.setLanguage(v.getLanguage());
                     AssEvent ae = v.getEvent();

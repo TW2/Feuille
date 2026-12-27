@@ -1,7 +1,7 @@
 package feuille.scripting.xfx;
 
 import feuille.module.editor.base.voyager.Voyager;
-import feuille.scripting.Calculation;
+//import feuille.scripting.Calculation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -32,9 +32,9 @@ public abstract class XfxAbstract implements XfxInterface {
         }
     }
 
-    public String doCalculation(String expression){
-        return Calculation.calculate(expression);
-    }
+//    public String doCalculation(String expression){
+//        return Calculation.calculate(expression);
+//    }
 
     public String replaceVariables(String expression, int sylIndex, int letIndex){
         String n = expression;

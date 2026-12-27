@@ -2,8 +2,8 @@ package feuille.dialog;
 
 import feuille.filefilter.JavascriptFileFilter;
 import feuille.io.Settings;
-import feuille.io.edit.js.Function;
-import feuille.model.FunctionsTableModel;
+//import feuille.io.edit.js.Function;
+//import feuille.model.FunctionsTableModel;
 import feuille.util.DialogResult;
 import feuille.io.Exchange;
 import feuille.util.Loader;
@@ -28,8 +28,8 @@ public class KaraokeRulesDialog extends JDialog {
     private DialogResult dialogResult;
 
     //=============================================
-    private final FunctionsTableModel functionsTableModel;
-    private final JTable functionsTable;
+//    private final FunctionsTableModel functionsTableModel;
+//    private final JTable functionsTable;
     private final RSyntaxTextArea textArea;
 
     public KaraokeRulesDialog(Exchange exchange) {
@@ -90,16 +90,16 @@ public class KaraokeRulesDialog extends JDialog {
         });
         functionsControlsPanel.add(btnReloadFunctions);
 
-        functionsTableModel = new FunctionsTableModel();
-        functionsTable = new JTable(functionsTableModel);
-        functionsTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        functionsTable.getColumnModel().getColumn(0).setPreferredWidth(100);
-        functionsTable.getColumnModel().getColumn(1).setPreferredWidth(298);
-        functionsTable.getColumnModel().getColumn(2).setPreferredWidth(298);
-        for(Function fun : exchange.getMakeItAutomation().getFunctions()) {
-            functionsTableModel.setValueAt(fun, -1, 0);
-            functionsTableModel.setValueAt(true, -1, 0);
-        }
+//        functionsTableModel = new FunctionsTableModel();
+//        functionsTable = new JTable(functionsTableModel);
+//        functionsTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+//        functionsTable.getColumnModel().getColumn(0).setPreferredWidth(100);
+//        functionsTable.getColumnModel().getColumn(1).setPreferredWidth(298);
+//        functionsTable.getColumnModel().getColumn(2).setPreferredWidth(298);
+//        for(Function fun : exchange.getMakeItAutomation().getFunctions()) {
+//            functionsTableModel.setValueAt(fun, -1, 0);
+//            functionsTableModel.setValueAt(true, -1, 0);
+//        }
 
         textArea = new RSyntaxTextArea(20, 60);
         textArea.setFont(textArea.getFont().deriveFont(18f));
@@ -107,7 +107,7 @@ public class KaraokeRulesDialog extends JDialog {
         textArea.setCodeFoldingEnabled(true);
         RTextScrollPane codeEditorScrollPane = new RTextScrollPane(textArea);
 
-        functionsPanel.add(new JScrollPane(functionsTable), BorderLayout.CENTER);
+//        functionsPanel.add(new JScrollPane(functionsTable), BorderLayout.CENTER);
         functionsPanel.add(functionsControlsPanel, BorderLayout.SOUTH);
 
         functionsAndEditorsPanel.add(functionsPanel);
@@ -142,37 +142,37 @@ public class KaraokeRulesDialog extends JDialog {
 
     //--------------------------------------------------------------------
 
-    public List<Function> getFunctions() {
-        List<Function> functions = new ArrayList<>();
-        for(int i=0; i<functionsTableModel.getRowCount(); i++) {
-            functions.add((Function) functionsTableModel.getValueAt(i, -1));
-        }
-        return functions;
-    }
+//    public List<Function> getFunctions() {
+//        List<Function> functions = new ArrayList<>();
+//        for(int i=0; i<functionsTableModel.getRowCount(); i++) {
+//            functions.add((Function) functionsTableModel.getValueAt(i, -1));
+//        }
+//        return functions;
+//    }
+//
+//    public void setFunctions(List<Function> functions) {
+//        functionsTable.removeAll();
+//        for (Function fun : functions) {
+//            setFunctionTableValue(-1, fun);
+//        }
+//    }
 
-    public void setFunctions(List<Function> functions) {
-        functionsTable.removeAll();
-        for (Function fun : functions) {
-            setFunctionTableValue(-1, fun);
-        }
-    }
-
-    /**
-     * Add or change a value (column is unused and can be filled with any integer value)
-     * @param row if <code>row == -1</code> add a new value otherwise change the value
-     * @param function the function which can be called
-     */
-    public void setFunctionTableValue(int row, Function function){
-        functionsTableModel.setValueAt(function, row, -1);
-    }
-
-    public Object getFunctionTableValue(int row, int column){
-        return functionsTableModel.getValueAt(row, column);
-    }
-
-    public void removeFunctionTableValue(int row){
-        functionsTableModel.removeRow(row);
-    }
+//    /**
+//     * Add or change a value (column is unused and can be filled with any integer value)
+//     * @param row if <code>row == -1</code> add a new value otherwise change the value
+//     * @param function the function which can be called
+//     */
+//    public void setFunctionTableValue(int row, Function function){
+//        functionsTableModel.setValueAt(function, row, -1);
+//    }
+//
+//    public Object getFunctionTableValue(int row, int column){
+//        return functionsTableModel.getValueAt(row, column);
+//    }
+//
+//    public void removeFunctionTableValue(int row){
+//        functionsTableModel.removeRow(row);
+//    }
 
     public void btnAddFunctionActionPerformed(ActionEvent e) {
         JFileChooser chooser = new JFileChooser();
@@ -182,23 +182,23 @@ public class KaraokeRulesDialog extends JDialog {
         chooser.addChoosableFileFilter(new JavascriptFileFilter());
         int z = chooser.showSaveDialog(exchange.getMainFrame());
         if (z == JFileChooser.APPROVE_OPTION) {
-            List<String> folders = exchange.getMakeItAutomation().getFolders();
-            File selected = chooser.getSelectedFile();
-            if(!folders.contains(selected.getParent())){
-                folders.add(selected.getParent());
-            }
-            try(PrintWriter pw = new PrintWriter(selected)){
-                pw.println(textArea.getText());
-            }catch(Exception ex){
-                Loader.dialogErr(ex.getMessage());
-            }
-            exchange.getMakeItAutomation().reload();
-            for(Function fun : exchange.getMakeItAutomation().getFunctions()) {
-                if(!functionsTableModel.hasFunction(fun)){
-                    setFunctionTableValue(-1, fun);
-                }
-            }
-            functionsTable.updateUI();
+//            List<String> folders = exchange.getMakeItAutomation().getFolders();
+//            File selected = chooser.getSelectedFile();
+//            if(!folders.contains(selected.getParent())){
+//                folders.add(selected.getParent());
+//            }
+//            try(PrintWriter pw = new PrintWriter(selected)){
+//                pw.println(textArea.getText());
+//            }catch(Exception ex){
+//                Loader.dialogErr(ex.getMessage());
+//            }
+//            exchange.getMakeItAutomation().reload();
+//            for(Function fun : exchange.getMakeItAutomation().getFunctions()) {
+//                if(!functionsTableModel.hasFunction(fun)){
+//                    setFunctionTableValue(-1, fun);
+//                }
+//            }
+//            functionsTable.updateUI();
         }
     }
 }

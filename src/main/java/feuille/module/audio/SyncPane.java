@@ -2,12 +2,12 @@ package feuille.module.audio;
 
 import feuille.dialog.KaraokeRulesDialog;
 import feuille.frame.WaitFrame;
-import feuille.io.edit.js.Function;
+//import feuille.io.edit.js.Function;
 import feuille.module.audio.base.FFAudio2;
 import feuille.module.audio.base.SignalResult;
 import feuille.module.audio.base.Wave;
 import feuille.io.db.WaveDB;
-import feuille.module.editor.base.MakeItAutomation;
+//import feuille.module.editor.base.MakeItAutomation;
 import feuille.component.ElementsComboBox;
 import feuille.util.DialogResult;
 import feuille.io.Exchange;
@@ -32,14 +32,14 @@ public class SyncPane extends JPanel {
     private String path;
     private long period;
 
-    private final ElementsComboBox<Function> ecbMakeIt = new ElementsComboBox<>();
-    private final MakeItAutomation makeItAutomation;
+//    private final ElementsComboBox<Function> ecbMakeIt = new ElementsComboBox<>();
+//    private final MakeItAutomation makeItAutomation;
 
     public SyncPane(Exchange exchange){
         this.exchange = exchange;
         exchange.setSyncPane(this);
         waveform = new Wave(exchange);
-        makeItAutomation = exchange.getMakeItAutomation();
+//        makeItAutomation = exchange.getMakeItAutomation();
 
         setLayout(new BorderLayout());
         add(waveform, BorderLayout.CENTER);
@@ -138,15 +138,15 @@ public class SyncPane extends JPanel {
             KaraokeRulesDialog dialog = new KaraokeRulesDialog(exchange);
             dialog.showDialog(exchange.getMainFrame().getSettings());
             if(dialog.getDialogResult() == DialogResult.OK) {
-                exchange.getMakeItAutomation().getFunctions().clear();
-                exchange.getMakeItAutomation().getFunctions().addAll(dialog.getFunctions());
-                List<Function> functions = new ArrayList<>();
-                for(Function function : exchange.getMakeItAutomation().getFunctions()) {
-                    if(function.isActive()){
-                        functions.add(function);
-                    }
-                }
-                ecbMakeIt.setObjects(functions);
+//                exchange.getMakeItAutomation().getFunctions().clear();
+//                exchange.getMakeItAutomation().getFunctions().addAll(dialog.getFunctions());
+//                List<Function> functions = new ArrayList<>();
+//                for(Function function : exchange.getMakeItAutomation().getFunctions()) {
+//                    if(function.isActive()){
+//                        functions.add(function);
+//                    }
+//                }
+//                ecbMakeIt.setObjects(functions);
             }
         });
         toolBar.add(btnKaraokeRules);
@@ -210,12 +210,12 @@ public class SyncPane extends JPanel {
         toolBar.add(btnKaraokeSD);
 
 
-        ecbMakeIt.getButton().setIcon(Loader.fromResource(
-                "/images/16-tasks.png", 16, 16));
-        ecbMakeIt.setToolTipText(Loader.language("tooltip.karaoke.sa", "Make it!"));
-        ecbMakeIt.setObjects(makeItAutomation.getFunctions());
-        ecbMakeIt.getButton().addActionListener(this::ecbMakeItActionPerformed);
-        toolBar.add(ecbMakeIt);
+//        ecbMakeIt.getButton().setIcon(Loader.fromResource(
+//                "/images/16-tasks.png", 16, 16));
+//        ecbMakeIt.setToolTipText(Loader.language("tooltip.karaoke.sa", "Make it!"));
+//        ecbMakeIt.setObjects(makeItAutomation.getFunctions());
+//        ecbMakeIt.getButton().addActionListener(this::ecbMakeItActionPerformed);
+//        toolBar.add(ecbMakeIt);
 
         JButton btnKaraokeDone = new JButton(Loader.fromResource(
                 "/images/16-done.png", 16, 16));
@@ -432,9 +432,9 @@ public class SyncPane extends JPanel {
     }
 
     public void ecbMakeItActionPerformed(ActionEvent e) {
-        if(ecbMakeIt.getComboBox().getSelectedIndex() == -1) return;
-        Function function = ecbMakeIt.getSelectedItem();
-        makeItAutomation.execute(function.getName());
+//        if(ecbMakeIt.getComboBox().getSelectedIndex() == -1) return;
+//        Function function = ecbMakeIt.getSelectedItem();
+//        makeItAutomation.execute(function.getName());
     }
 
 }

@@ -1,7 +1,6 @@
 package feuille.dialog;
 
 import feuille.io.Exchange;
-import feuille.io.Settings;
 import feuille.util.DialogResult;
 import feuille.util.Loader;
 

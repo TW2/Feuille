@@ -1,7 +1,7 @@
 package feuille.io.db;
 
 import feuille.io.Exchange;
-import feuille.io.SettingsType;
+import feuille.io.Settings;
 import feuille.util.Loader;
 
 import java.io.File;
@@ -19,12 +19,7 @@ public class UserScriptsDB {
     private final String tableName;
 
     public UserScriptsDB(Exchange exchange){
-        if(exchange.getSettings().getParameter(SettingsType.UserScriptsDB) == null){
-            File app = new File(new File("").getAbsolutePath());
-            dbPath = Path.of(app + "/settings/db/userscripts.db");
-        }else{
-            dbPath = Path.of(exchange.getSettings().getParameter(SettingsType.UserScriptsDB));
-        }
+        dbPath = Path.of(exchange.getSettings().getParameter(Settings.SettingsType.UserScriptsDB));
         tableName = "userscripts";
     }
 

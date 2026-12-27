@@ -252,19 +252,27 @@ public class SyncPane extends JPanel {
             //===========================================================
             // WAVEFORM - WAVEFORM - WAVEFORM - WAVEFORM - WAVEFORM - WAV
             //===========================================================
-            File app = new File(new File("").getAbsolutePath());
-            File folder = new File(app + "/settings/db");
-            if(!folder.exists()){
-                boolean created = folder.mkdirs();
+            File folder = new File(exchange.getSettings().getApplicationStartPath().getAbsolutePath() + File.separator + "settings" + File.separator + "db");
+            File probeWinFolder = new File(exchange.getSettings().getApplicationStartPath().getAbsolutePath() + File.separator + "settings" + File.separator + "windows");
+            if(exchange.getSettings().getOs().toLowerCase().contains("windows")) {
+                if(!probeWinFolder.exists()) {
+                    boolean ok = probeWinFolder.mkdir();
+                    if(!ok){
+                        return null;
+                    }else{
+                        // TODO dialog to download FFmpeg
+                        System.out.println("Worker: FFmpeg missing!");
+                    }
+                }
             }
 
             long msDuration = 0L;
 
             try{
-                File outFile = new File( app + "/settings/db/out.tmp");
+                File outFile = new File( folder, "out.tmp");
                 if(!outFile.exists()) outFile.delete();
                 ProcessBuilder pb = new ProcessBuilder(
-                        "ffprobe",
+                        exchange.getSettings().getOs().contains("win") ? probeWinFolder + File.separator + "ffprobe.exe" : "ffprobe",
                         "-v", "error",
                         "-show_entries", "format=duration",
                         "-of", "default=noprint_wrappers=1:nokey=1",
@@ -304,7 +312,7 @@ public class SyncPane extends JPanel {
 
                 try{
                     ProcessBuilder pb = new ProcessBuilder(
-                            "ffmpeg",
+                            exchange.getSettings().getOs().contains("win") ? probeWinFolder + File.separator + "ffmpeg.exe" : "ffmpeg",
                             "-ss", String.format("%dms", milliseconds),
                             "-to", String.format("%dms", milliseconds + period),
                             "-i", path,
@@ -350,7 +358,7 @@ public class SyncPane extends JPanel {
 
                 try{
                     ProcessBuilder pb = new ProcessBuilder(
-                            "ffmpeg",
+                            exchange.getSettings().getOs().contains("win") ? probeWinFolder + File.separator + "ffmpeg.exe" : "ffmpeg",
                             "-ss", String.format("%dms", milliseconds),
                             "-to", String.format("%dms", milliseconds + period),
                             "-i", path,

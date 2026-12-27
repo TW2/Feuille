@@ -1,7 +1,7 @@
 package feuille.io.db;
 
 import feuille.io.Exchange;
-import feuille.io.SettingsType;
+import feuille.io.Settings;
 import feuille.util.Loader;
 
 import javax.imageio.ImageIO;
@@ -22,12 +22,7 @@ public class WaveDB {
     private final String tableName;
 
     public WaveDB(Exchange exchange, String tableName) {
-        if(exchange.getSettings().getParameter(SettingsType.WaveDB) == null){
-            File app = new File(new File("").getAbsolutePath());
-            dbPath = Path.of(app + "/settings/db/wave.db");
-        }else{
-            dbPath = Path.of(exchange.getSettings().getParameter(SettingsType.WaveDB));;
-        }
+        dbPath = Path.of(exchange.getSettings().getParameter(Settings.SettingsType.WaveDB));
         this.tableName = tableName;
     }
 

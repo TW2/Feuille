@@ -4,7 +4,6 @@ import feuille.dialog.AboutDialog;
 import feuille.dialog.SettingsDialog;
 import feuille.io.Clipboard;
 import feuille.io.Settings;
-import feuille.io.SettingsType;
 import feuille.module.drawing.AssSketchpad;
 import feuille.io.assa.ASS;
 import feuille.module.editor.AssEditor;
@@ -20,7 +19,6 @@ import feuille.filefilter.SSAFileFilter;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.geom.Point2D;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -432,15 +430,15 @@ public class FeuilleFrame extends JFrame {
 
     public void mSettingsActionPerformed(ActionEvent event){
         SettingsDialog settingsDialog = new SettingsDialog();
-        settingsDialog.setUserSettingsPath(settings.getParameter(SettingsType.UserSettings));
-        settingsDialog.setTheme(settings.getParameter(SettingsType.Theme));
-        settingsDialog.setLanguage(settings.getParameter(SettingsType.Language));
+        settingsDialog.setUserSettingsPath(settings.getParameter(Settings.SettingsType.UserSettings));
+        settingsDialog.setTheme(settings.getParameter(Settings.SettingsType.Theme));
+        settingsDialog.setLanguage(settings.getParameter(Settings.SettingsType.Language));
         settingsDialog.showDialog(this);
         if(settingsDialog.getDialogResult() == DialogResult.OK){
             // TODO
-            settings.putParameter(SettingsType.UserSettings, settingsDialog.getUserSettingsPath());
-            settings.putParameter(SettingsType.Theme, settingsDialog.getTheme());
-            settings.putParameter(SettingsType.Language, settingsDialog.getLanguage());
+            settings.putParameter(Settings.SettingsType.UserSettings, settingsDialog.getUserSettingsPath());
+            settings.putParameter(Settings.SettingsType.Theme, settingsDialog.getTheme());
+            settings.putParameter(Settings.SettingsType.Language, settingsDialog.getLanguage());
         }
     }
 

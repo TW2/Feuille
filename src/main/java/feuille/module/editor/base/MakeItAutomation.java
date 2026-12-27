@@ -1,12 +1,10 @@
 package feuille.module.editor.base;
 
 import feuille.io.Settings;
-import feuille.io.SettingsType;
 import feuille.io.edit.js.Function;
 import feuille.io.edit.js.MyScriptHandler;
 import feuille.io.Exchange;
 
-import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,13 +21,7 @@ public class MakeItAutomation {
     }
 
     public void setPaths(Settings settings){
-        Path path;
-        if(settings.getParameter(SettingsType.MakeIt) == null){
-            File app = new File(new File("").getAbsolutePath());
-            path = Path.of(app + "/settings/scripting/makeit");
-        }else{
-            path = Path.of(settings.getParameter(SettingsType.MakeIt));;
-        }
+        Path path = Path.of(settings.getParameter(Settings.SettingsType.MakeIt));
         folders.add(path.toFile().getAbsolutePath());
     }
 

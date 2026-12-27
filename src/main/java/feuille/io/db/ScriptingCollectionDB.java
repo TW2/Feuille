@@ -1,7 +1,7 @@
 package feuille.io.db;
 
 import feuille.io.Exchange;
-import feuille.io.SettingsType;
+import feuille.io.Settings;
 import feuille.io.assa.AssEffect;
 import feuille.util.Loader;
 
@@ -21,12 +21,7 @@ public class ScriptingCollectionDB {
     private final String tableName;
 
     public ScriptingCollectionDB(Exchange exchange){
-        if(exchange.getSettings().getParameter(SettingsType.CodeMethods) == null){
-            File app = new File(new File("").getAbsolutePath());
-            dbPath = Path.of(app + "/settings/db/codeMethodSfx.db");
-        }else{
-            dbPath = Path.of(exchange.getSettings().getParameter(SettingsType.CodeMethods));
-        }
+        dbPath = Path.of(exchange.getSettings().getParameter(Settings.SettingsType.CodeMethods));
         tableName = "code_methods";
     }
 

@@ -6,7 +6,6 @@ import feuille.io.Exchange;
 import feuille.io.assa.ASS;
 import feuille.io.assa.AssEvent;
 import feuille.io.assa.AssTime;
-import feuille.module.editor.base.bookmark.Bookmark;
 import feuille.util.*;
 import feuille.io.assa.AssActorType;
 import feuille.io.assa.AssEventType;

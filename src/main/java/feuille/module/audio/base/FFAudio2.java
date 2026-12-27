@@ -4,7 +4,6 @@ import feuille.io.Exchange;
 import feuille.io.db.WaveDB;
 
 import java.awt.image.BufferedImage;
-import java.io.File;
 
 public class FFAudio2 {
 
@@ -15,9 +14,6 @@ public class FFAudio2 {
     }
 
     public BufferedImage getImage(long ms, boolean isSpectrum){
-        File app = new File(new File("").getAbsolutePath());
-        File folder = new File(app + "/settings/db");
-
         WaveDB db;
 
         if(isSpectrum){

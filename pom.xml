@@ -107,75 +107,75 @@
             <scope>compile</scope>
         </dependency>
 
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        &lt;!&ndash; === GRAAL JS - POLYGLOT                                             === &ndash;&gt;-->
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        <dependency>-->
-<!--            <groupId>org.graalvm.polyglot</groupId>-->
-<!--            <artifactId>polyglot</artifactId>-->
-<!--            <version>25.6.5.1</version>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.graalvm.polyglot</groupId>-->
-<!--            <artifactId>js</artifactId>-->
-<!--            <version>25.6.5.1</version>-->
-<!--            <type>pom</type>-->
-<!--        </dependency>-->
+        <!-- ======================================================================= -->
+        <!-- === GRAAL JS - POLYGLOT                                             === -->
+        <!-- ======================================================================= -->
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>polyglot</artifactId>
+            <version>25.6.5.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>js</artifactId>
+            <version>25.6.5.1</version>
+            <type>pom</type>
+        </dependency>
 
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        &lt;!&ndash; === GRAAL PY - POLYGLOT                                             === &ndash;&gt;-->
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        <dependency>-->
-<!--            <groupId>org.graalvm.polyglot</groupId>-->
-<!--            <artifactId>python</artifactId>-->
-<!--            <version>25.3.4.1</version>-->
-<!--            <type>pom</type>-->
-<!--        </dependency>-->
+        <!-- ======================================================================= -->
+        <!-- === GRAAL PY - POLYGLOT                                             === -->
+        <!-- ======================================================================= -->
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>python</artifactId>
+            <version>25.3.4.1</version>
+            <type>pom</type>
+        </dependency>
 
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        &lt;!&ndash; === RUBY                                                            === &ndash;&gt;-->
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        <dependency>-->
-<!--            <groupId>org.jruby</groupId>-->
-<!--            <artifactId>jruby</artifactId>-->
-<!--            <version>10.1.3.0</version>-->
-<!--            <scope>compile</scope>-->
-<!--        </dependency>-->
+        <!-- ======================================================================= -->
+        <!-- === RUBY                                                            === -->
+        <!-- ======================================================================= -->
+        <dependency>
+            <groupId>org.jruby</groupId>
+            <artifactId>jruby</artifactId>
+            <version>10.1.3.0</version>
+            <scope>compile</scope>
+        </dependency>
 
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        &lt;!&ndash; === GROOVY                                                          === &ndash;&gt;-->
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        <dependency>-->
-<!--            <groupId>org.apache.groovy</groupId>-->
-<!--            <artifactId>groovy</artifactId>-->
-<!--            <version>6.0.0</version>-->
-<!--            <scope>compile</scope>-->
-<!--        </dependency>-->
+        <!-- ======================================================================= -->
+        <!-- === GROOVY                                                          === -->
+        <!-- ======================================================================= -->
+        <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy</artifactId>
+            <version>6.0.0</version>
+            <scope>compile</scope>
+        </dependency>
 
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        &lt;!&ndash; === KOTLIN                                                          === &ndash;&gt;-->
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
+        <!-- ======================================================================= -->
+        <!-- === KOTLIN                                                          === -->
+        <!-- ======================================================================= -->
 
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        &lt;!&ndash; === LUA                                                             === &ndash;&gt;-->
-<!--        &lt;!&ndash; ======================================================================= &ndash;&gt;-->
-<!--        <dependency>-->
-<!--            <groupId>party.iroiro.luajava</groupId>-->
-<!--            <artifactId>luajava</artifactId>-->
-<!--            <version>4.1.0</version>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>party.iroiro.luajava</groupId>-->
-<!--            <artifactId>lua55</artifactId>-->
-<!--            <version>4.1.0</version>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>party.iroiro.luajava</groupId>-->
-<!--            <artifactId>lua55-platform</artifactId>-->
-<!--            <version>4.1.0</version>-->
-<!--            <classifier>natives-desktop</classifier>-->
-<!--            <scope>runtime</scope>-->
-<!--        </dependency>-->
+        <!-- ======================================================================= -->
+        <!-- === LUA                                                             === -->
+        <!-- ======================================================================= -->
+        <dependency>
+            <groupId>party.iroiro.luajava</groupId>
+            <artifactId>luajava</artifactId>
+            <version>4.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>party.iroiro.luajava</groupId>
+            <artifactId>lua55</artifactId>
+            <version>4.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>party.iroiro.luajava</groupId>
+            <artifactId>lua55-platform</artifactId>
+            <version>4.1.0</version>
+            <classifier>natives-desktop</classifier>
+            <scope>runtime</scope>
+        </dependency>
 
         <dependency>
             <groupId>com.fifesoft</groupId>

@@ -2,6 +2,7 @@ package feuille.module.drawing.base.tool;
 
 import feuille.component.SVGButton;
 import feuille.io.Exchange;
+import feuille.module.drawing.base.shape.screw.Layer;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,7 +19,7 @@ public class LayersPanel extends JPanel {
     public LayersPanel(Exchange exchange) {
         this.exchange = exchange;
 
-        layersList = new LayersList(exchange);
+        layersList = new LayersList();
 
         setLayout(new BorderLayout());
         setBorder(BorderFactory.createLineBorder(Color.lightGray));
@@ -53,14 +54,14 @@ public class LayersPanel extends JPanel {
     }
 
     public void btnAddLayerActionPerformed(ActionEvent evt) {
-        LayersList.Item item = new LayersList.Item();
+        Layer item = new Layer(exchange);
 
         layersList.getLayers().add(item);
         layersList.repaint();
     }
 
     public void btnRemoveLayerActionPerformed(ActionEvent evt) {
-        List<LayersList.Item> layers = layersList.getLayers();
+        List<Layer> layers = layersList.getLayers();
         List<Integer> indices = new ArrayList<>();
         for(int i=0; i<layers.size(); i++) {
             if (layers.get(i).isSelected()) {
@@ -89,5 +90,9 @@ public class LayersPanel extends JPanel {
     public void btnDownActionPerformed(ActionEvent evt) {
         layersList.downSelection();
         layersList.repaint();
+    }
+
+    public LayersList getLayersList() {
+        return layersList;
     }
 }

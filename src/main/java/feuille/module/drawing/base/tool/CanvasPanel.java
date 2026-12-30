@@ -2,6 +2,8 @@ package feuille.module.drawing.base.tool;
 
 import feuille.io.Exchange;
 import feuille.module.drawing.base.shape.*;
+import feuille.module.drawing.base.shape.point.AbstractPoint;
+import feuille.module.drawing.base.shape.screw.Layer;
 import feuille.util.DrawColor;
 
 import javax.swing.*;
@@ -12,10 +14,14 @@ import java.awt.event.MouseMotionListener;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CanvasPanel extends JPanel {
 
     private final Exchange exchange;
+
+    private List<Layer> layers;
 
     private boolean editMode = false;
     private Point2D pointForEditMode = null;
@@ -25,8 +31,6 @@ public class CanvasPanel extends JPanel {
     private int units;
     private Point offsetPoint;
     private Point mousePoint;
-
-    private Point insertPoint;
 
     private Color backColor;
     private Color foreColor;
@@ -38,10 +42,11 @@ public class CanvasPanel extends JPanel {
         this.exchange = exchange;
         setDoubleBuffered(true);
 
+        layers = new ArrayList<>();
+
         units = 50;
         offsetPoint = new Point(0, 0);
         mousePoint = new Point(0, 0);
-        insertPoint = null;
 
         backColor = Color.white;
         foreColor = Color.black;
@@ -61,15 +66,7 @@ public class CanvasPanel extends JPanel {
             public void mouseMoved(MouseEvent e) {
                 mousePoint.setLocation(e.getPoint());
                 if(editMode){
-                    if(exchange.getHistoricPanel().getCurrentLayer() == null) return;
-                    if(exchange.getHistoricPanel().getCurrentLayer().getShapes().isEmpty()) return;
-                    for(AShape shape : exchange.getHistoricPanel().getCurrentLayer().getShapes()) {
-                        if(shape.getChangedStart() != null) shape.setChangedStart(e.getPoint());
-                        if(shape.getChangedEnd() != null) shape.setChangedEnd(e.getPoint());
-                        if(shape.getChangedControlPoint() != null) shape.setChangedControlPoint(e.getPoint());
-                        if(shape.getChangedControlPoint1() != null) shape.setChangedControlPoint1(e.getPoint());
-                        if(shape.getChangedControlPoint2() != null) shape.setChangedControlPoint2(e.getPoint());
-                    }
+
                 }
                 repaint();
             }
@@ -180,15 +177,12 @@ public class CanvasPanel extends JPanel {
         r2d2.drawString(sPointerY, mousePoint.x < width / 2 ? mousePoint.x + 15 : mousePoint.x - 5 - sPointerYWidth, mousePoint.y < height / 2 ? mousePoint.y + 25 + sPointerYHeight : mousePoint.y - 5);
         r2d2.dispose();
 
-        if(insertPoint != null && exchange.getHistoricPanel().getCurrentLayer() != null && !exchange.getHistoricPanel().getCurrentLayer().getShapes().isEmpty()) {
-            g2d.setColor(editMode ? DrawColor.yellow.getColor(0.3f) : DrawColor.green.getColor(0.3f));
-            g2d.fill(exchange.getHistoricPanel().getPath(exchange.getHistoricPanel().getCurrentLayer()));
-
-            for(AShape sh : exchange.getHistoricPanel().getCurrentLayer().getShapes()) {
+        for(Layer layer : layers){
+            if(layer.isVisible()){
                 if(editMode){
-                    sh.drawEditMode(g2d);
+                    layer.drawConstruction(g2d);
                 }else{
-                    sh.draw(g2d);
+                    layer.draw(g2d);
                 }
             }
         }
@@ -198,250 +192,119 @@ public class CanvasPanel extends JPanel {
         return img;
     }
 
+    public void setLayers(List<Layer> layers) {
+        this.layers = layers;
+    }
+
     private void onClickCursor(Point currentPoint){
+        if(layers.isEmpty()) return;
+
         editMode = !editMode;
-        try{
-            for(int i=0; i<exchange.getHistoricPanel().getCurrentLayer().getShapes().size(); i++) {
-                AShape shape = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i);
-                switch(shape){
-                    case Move v -> {
-                        if(AShape.isSame(currentPoint, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20) && editMode) {
-                            pointForEditMode = currentPoint;
-                            v.setChangedStart(currentPoint);
-                        }else if(!editMode && AShape.isSame(pointForEditMode, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20)) {
-                            v.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            v.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i+1 < exchange.getHistoricPanel().getCurrentLayer().getShapes().size()) {
-                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i+1);
-                                switch(sh){
-                                    case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
-                                    case Line w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Quadratic w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Cubic w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    default -> { /* Nothing */ }
-                                }
-                            }
-                            v.setChangedStart(null);
+
+        if(editMode){
+            for(Layer layer : layers){
+                if(layer.isSelected()){
+                    for(AShape shape : layer.getShapes()){
+                        if(shape.hasEdition(currentPoint)){
+                            layer.getEditModePoints().add(shape.getSelectedPoint(currentPoint));
+                            System.out.println("Shape starting: " + shape.hashCode());
+                            shape.isOnEdit(true);
                         }
                     }
-                    case Line v -> {
-                        if(AShape.isSame(currentPoint, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 1;
-                            pointForEditMode = currentPoint;
-                            v.setChangedStart(currentPoint);
-                        }else if(AShape.isSame(currentPoint, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 2;
-                            pointForEditMode = currentPoint;
-                            v.setChangedEnd(currentPoint);
-                        }else if(!editMode && changeRange == 1 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20)) {
-                            v.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i-1 >= 0) {
-                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i-1);
-                                switch(sh){
-                                    case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
-                                    case Line w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Quadratic w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Cubic w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    default -> { /* Nothing */ }
-                                }
-                            }
-                            v.setChangedStart(null);
-                        }else if(!editMode && changeRange == 2 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20)) {
-                            v.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i+1 < exchange.getHistoricPanel().getCurrentLayer().getShapes().size()) {
-                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i+1);
-                                switch(sh){
-                                    case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
-                                    case Line w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Quadratic w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Cubic w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    default -> { /* Nothing */ }
-                                }
-                            }
-                            v.setChangedEnd(null);
-                        }
-                    }
-                    case Quadratic v -> {
-                        if(AShape.isSame(currentPoint, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 1;
-                            pointForEditMode = currentPoint;
-                            v.setChangedStart(currentPoint);
-                        }else if(AShape.isSame(currentPoint, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 2;
-                            pointForEditMode = currentPoint;
-                            v.setChangedEnd(currentPoint);
-                        }else if(AShape.isSame(currentPoint, new Point2D.Double(v.getControlPoint().getX(), v.getControlPoint().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 3;
-                            pointForEditMode = currentPoint;
-                            v.setChangedControlPoint(currentPoint);
-                        }else if(!editMode && changeRange == 1 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20)) {
-                            v.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i-1 >= 0) {
-                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i-1);
-                                switch(sh){
-                                    case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
-                                    case Line w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Quadratic w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Cubic w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    default -> { /* Nothing */ }
-                                }
-                            }
-                            v.setChangedStart(null);
-                        }else if(!editMode && changeRange == 3 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getControlPoint().getX(), v.getControlPoint().getY()), 20)) {
-                            v.setControlPoint(new QPoint(currentPoint.getX(), currentPoint.getY()));
-                            v.setChangedControlPoint(null);
-                        }else if(!editMode && changeRange == 2 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20)) {
-                            v.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i+1 < exchange.getHistoricPanel().getCurrentLayer().getShapes().size()) {
-                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i+1);
-                                switch(sh){
-                                    case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
-                                    case Line w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Quadratic w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Cubic w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    default -> { /* Nothing */ }
-                                }
-                            }
-                            v.setChangedEnd(null);
-                        }
-                    }
-                    case Cubic v -> {
-                        if(AShape.isSame(currentPoint, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 1;
-                            pointForEditMode = currentPoint;
-                            v.setChangedStart(currentPoint);
-                        }else if(AShape.isSame(currentPoint, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 2;
-                            pointForEditMode = currentPoint;
-                            v.setChangedEnd(currentPoint);
-                        }else if(AShape.isSame(currentPoint, new Point2D.Double(v.getControlPoint1().getX(), v.getControlPoint1().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 4;
-                            pointForEditMode = currentPoint;
-                            v.setChangedControlPoint1(currentPoint);
-                        }else if(AShape.isSame(currentPoint, new Point2D.Double(v.getControlPoint2().getX(), v.getControlPoint2().getY()), 20) && editMode) {
-                            // 1 start, 2 end, 3 qp, 4 cp1, 5 cp2
-                            changeRange = 5;
-                            pointForEditMode = currentPoint;
-                            v.setChangedControlPoint2(currentPoint);
-                        }else if(!editMode && changeRange == 1 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getStart().getX(), v.getStart().getY()), 20)) {
-                            v.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i-1 >= 0) {
-                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i-1);
-                                switch(sh){
-                                    case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
-                                    case Line w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Quadratic w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Cubic w -> w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    default -> { /* Nothing */ }
-                                }
-                            }
-                            v.setChangedStart(null);
-                        }else if(!editMode && changeRange == 4 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getControlPoint1().getX(), v.getControlPoint1().getY()), 20)) {
-                            v.setControlPoint1(new CPoint(currentPoint.getX(), currentPoint.getY()));
-                            v.setChangedControlPoint1(null);
-                        }else if(!editMode && changeRange == 5 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getControlPoint2().getX(), v.getControlPoint2().getY()), 20)) {
-                            v.setControlPoint2(new CPoint(currentPoint.getX(), currentPoint.getY()));
-                            v.setChangedControlPoint2(null);
-                        }else if(!editMode && changeRange == 2 && AShape.isSame(pointForEditMode, new Point2D.Double(v.getEnd().getX(), v.getEnd().getY()), 20)) {
-                            v.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                            if(i+1 < exchange.getHistoricPanel().getCurrentLayer().getShapes().size()) {
-                                AShape sh = exchange.getHistoricPanel().getCurrentLayer().getShapes().get(i+1);
-                                switch(sh){
-                                    case Move w -> { w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY())); w.setEnd(new RPoint(currentPoint.getX(), currentPoint.getY())); }
-                                    case Line w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Quadratic w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    case Cubic w -> w.setStart(new RPoint(currentPoint.getX(), currentPoint.getY()));
-                                    default -> { /* Nothing */ }
-                                }
-                            }
-                            v.setChangedEnd(null);
-                        }
-                    }
-                    default -> { /* Nothing */ }
                 }
             }
-        }catch(Exception _){
-
+        }else{
+            for(Layer layer : layers){
+                if(layer.isSelected()){
+                    for(AShape shape : layer.getShapes()){
+                        if(shape.isOnEdit()){
+                            List<Integer> subjectsToDelete = new ArrayList<>();
+                            for(int i=0; i<layer.getEditModePoints().size(); i++){
+                                subjectsToDelete.add(i);
+                                AbstractPoint ap = layer.getEditModePoints().get(i);
+                                shape.changeSelectedPoint(ap, currentPoint);
+                                System.out.println("Shape finish: " + shape.hashCode());
+                            }
+                            for(int i=subjectsToDelete.size()-1; i>=0; i--){
+                                layer.getEditModePoints().remove((int)subjectsToDelete.get(i));
+                            }
+                            shape.isOnEdit(false);
+                        }
+                    }
+                }
+            }
         }
+
     }
 
     private void onClickMoveM(Point currentPoint){
-        try{
-            insertPoint = insertPoint == null ? currentPoint : insertPoint;
-            Move v = new Move(exchange, Move.Type.M);
-            v.setStart(new RPoint(currentPoint.x, currentPoint.y));
-            v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
-            exchange.getHistoricPanel().getCurrentLayer().add(v);
-        }catch(Exception _){
-
+        for (Layer layer : layers) {
+            if (layer.isSelected()) {
+                Point2D insert = layer.getLastPoint() == null ? currentPoint : layer.getLastPoint();
+                layer.setLastPoint(insert);
+                layer.addMove(Move.Type.M, insert, insert);
+                break;
+            }
         }
     }
 
     private void onClickMoveN(Point currentPoint){
-        try{
-            Move v = new Move(exchange, Move.Type.N);
-            v.setStart(new RPoint(insertPoint.x, insertPoint.y));
-            v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
-            exchange.getHistoricPanel().getCurrentLayer().add(v);
-            insertPoint = currentPoint;
-        }catch(Exception _){
-
+        for (Layer layer : layers) {
+            if (layer.isSelected()) {
+                Point2D insert = layer.getLastPoint() == null ? currentPoint : layer.getLastPoint();
+                layer.setLastPoint(insert);
+                layer.addMove(Move.Type.N, insert, currentPoint);
+                layer.setLastPoint(currentPoint);
+                break;
+            }
         }
     }
 
     private void onClickLine(Point currentPoint){
-        try{
-            Line v = new Line(exchange);
-            v.setStart(new RPoint(insertPoint.x, insertPoint.y));
-            v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
-            exchange.getHistoricPanel().getCurrentLayer().add(v);
-            insertPoint = currentPoint;
-        }catch(Exception _){
-
+        for (Layer layer : layers) {
+            if (layer.isSelected()) {
+                Point2D insert = layer.getLastPoint() == null ? currentPoint : layer.getLastPoint();
+                layer.setLastPoint(insert);
+                layer.addLine(insert, currentPoint);
+                layer.setLastPoint(currentPoint);
+                break;
+            }
         }
     }
 
     private void onClickQuadratic(Point currentPoint){
-        try{
-            Quadratic v = new Quadratic(exchange);
-            v.setStart(new RPoint(insertPoint.x, insertPoint.y));
-            v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
-            v.setControlPoint(new QPoint(insertPoint.x - ((insertPoint.x - currentPoint.x) / 2d), insertPoint.y - ((insertPoint.y - currentPoint.y) / 2d)));
-            exchange.getHistoricPanel().getCurrentLayer().add(v);
-            insertPoint = currentPoint;
-        }catch(Exception _){
-
+        for (Layer layer : layers) {
+            if (layer.isSelected()) {
+                Point2D insert = layer.getLastPoint() == null ? currentPoint : layer.getLastPoint();
+                layer.setLastPoint(insert);
+                layer.addQuadratic(insert, currentPoint);
+                layer.setLastPoint(currentPoint);
+                break;
+            }
         }
     }
 
     private void onClickCubic(Point currentPoint){
-        try{
-            Cubic v = new Cubic(exchange);
-            v.setStart(new RPoint(insertPoint.x, insertPoint.y));
-            v.setEnd(new RPoint(currentPoint.x, currentPoint.y));
-            v.setControlPoint1(new CPoint(insertPoint.x - ((insertPoint.x - currentPoint.x) / 3d), insertPoint.y - ((insertPoint.y - currentPoint.y) / 3d)));
-            v.setControlPoint2(new CPoint(insertPoint.x - ((insertPoint.x - currentPoint.x) * 2 / 3d), insertPoint.y - ((insertPoint.y - currentPoint.y) * 2 / 3d)));
-            exchange.getHistoricPanel().getCurrentLayer().add(v);
-            insertPoint = currentPoint;
-        }catch(Exception _){
-
+        for (Layer layer : layers) {
+            if (layer.isSelected()) {
+                Point2D insert = layer.getLastPoint() == null ? currentPoint : layer.getLastPoint();
+                layer.setLastPoint(insert);
+                layer.addCubic(insert, currentPoint);
+                layer.setLastPoint(currentPoint);
+                break;
+            }
         }
     }
 
     private void onClickSpline(Point currentPoint){
-        try{
-            // TODO
-            //insertPoint = currentPoint;
-        }catch(Exception _){
-
+        for (Layer layer : layers) {
+            if (layer.isSelected()) {
+                Point2D insert = layer.getLastPoint() == null ? currentPoint : layer.getLastPoint();
+                layer.setLastPoint(insert);
+                layer.addSplinePoint(insert, currentPoint);
+                layer.setLastPoint(currentPoint);
+                break;
+            }
         }
     }
 
@@ -449,7 +312,12 @@ public class CanvasPanel extends JPanel {
      * To enable cleaning of drawing, this is the only way to reset the first point (initial move point)
      */
     public void resetInsertPoint(){
-        insertPoint = null;
+        for(Layer layer : layers){
+            if(layer.isSelected()){
+                layer.setLastPoint(null);
+                break;
+            }
+        }
     }
 
     public boolean isEditMode() {

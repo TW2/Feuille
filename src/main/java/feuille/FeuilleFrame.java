@@ -325,17 +325,17 @@ public class FeuilleFrame extends JFrame {
     }
 
     public void mSketchpadNewActionPerformed(ActionEvent event){
-        if(exchange.getHistoricPanel().getCurrentLayer() == null) return;
-        exchange.getHistoricPanel().getCurrentLayer().getShapes().clear();
-        exchange.getHistoricPanel().getCurrentLayer().getPoints().clear();
-        exchange.getHistoricPanel().getCurrentLayer().setIndex(-1);
-        exchange.getCanvasPanel().resetInsertPoint();
+//        if(exchange.getHistoricPanel().getCurrentLayer() == null) return;
+//        exchange.getHistoricPanel().getCurrentLayer().getShapes().clear();
+//        exchange.getHistoricPanel().getCurrentLayer().getPoints().clear();
+//        exchange.getHistoricPanel().getCurrentLayer().setIndex(-1);
+//        exchange.getCanvasPanel().resetInsertPoint();
     }
 
     public void mSketchpadCopyCommandsActionPerformed(ActionEvent event){
-        if(exchange.getHistoricPanel().getCurrentLayer() == null) return;
-        if(exchange.getHistoricPanel().getCurrentLayer().getShapes().isEmpty()) return;
-        Clipboard.copyString(exchange.getHistoricPanel().getCurrentLayer().toAssDrawingTags(useExactNumber));
+//        if(exchange.getHistoricPanel().getCurrentLayer() == null) return;
+//        if(exchange.getHistoricPanel().getCurrentLayer().getShapes().isEmpty()) return;
+//        Clipboard.copyString(exchange.getHistoricPanel().getCurrentLayer().toAssDrawingTags(useExactNumber));
     }
 
     public void mSketchpadUseExactNumberOnlyActionPerformed(ActionEvent event){

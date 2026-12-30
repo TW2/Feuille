@@ -46,6 +46,8 @@ public class AssSketchpad extends JPanel {
         exchange.setLayersPanel(layersPanel);
         rightPanel.add(layersPanel);
         add(rightPanel, BorderLayout.EAST);
+
+        canvasPanel.setLayers(exchange.getLayersPanel().getLayersList().getLayers());
     }
 
     public void forceResize(int w, int h) {

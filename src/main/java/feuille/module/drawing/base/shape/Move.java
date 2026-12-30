@@ -1,6 +1,10 @@
 package feuille.module.drawing.base.shape;
 
 import feuille.io.Exchange;
+import feuille.module.drawing.base.shape.point.AbstractPoint;
+import feuille.module.drawing.base.shape.point.CPoint;
+import feuille.module.drawing.base.shape.point.PointType;
+import feuille.module.drawing.base.shape.point.RPoint;
 
 import java.awt.*;
 
@@ -37,8 +41,8 @@ public class Move extends AShape {
 
     @Override
     public void drawEditMode(Graphics2D g2d) {
-        start.drawEditMode(g2d);
-        end.drawEditMode(g2d);
+        start.drawConstruction(g2d);
+        end.drawConstruction(g2d);
     }
 
     @Override
@@ -47,10 +51,35 @@ public class Move extends AShape {
         int midY = exchange.getCanvasPanel().getHeight() / 2;
 
         if(useExactNumber){
-            return String.format("%s %d %d", type == Type.M ? "m" : "n", Math.round(end.getX()) - midX, Math.round(end.getY()) - midY);
+            return String.format("%s %d %d", type == Type.M ? "m" : "n", Math.round(end.getRealPoint().getX()) - midX, Math.round(end.getRealPoint().getY()) - midY);
         }else{
-            return String.format("%s %.03f %.03f", type == Type.M ? "m" : "n", end.getX() - midX, end.getY() - midY);
+            return String.format("%s %.03f %.03f", type == Type.M ? "m" : "n", end.getRealPoint().getX() - midX, end.getRealPoint().getY() - midY);
         }
+    }
+
+    @Override
+    public boolean hasEdition(Point mouse) {
+        return start.getRealPoint().distance(mouse) <= 10
+                || end.getRealPoint().distance(mouse) <= 10;
+    }
+
+    @Override
+    public AbstractPoint getSelectedPoint(Point mouse) {
+        AbstractPoint a = null;
+
+        if(end.getRealPoint().distance(mouse) <= 10){
+            a = end;
+        }
+
+        return a;
+    }
+
+    @Override
+    public void changeSelectedPoint(AbstractPoint selectedPoint, Point mouse) {
+        if(type == Type.M){
+            start = new RPoint(mouse, PointType.Start);
+        }
+        end = new RPoint(mouse, PointType.End);
     }
 
     public Type getType() {

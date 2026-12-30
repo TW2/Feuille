@@ -1,10 +1,12 @@
 package feuille.module.drawing.base.shape;
 
 import feuille.io.Exchange;
+import feuille.module.drawing.base.shape.point.*;
 import feuille.util.Loader;
 
 import java.awt.*;
 import java.awt.geom.Line2D;
+import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,7 +41,7 @@ public class Line extends AShape {
 
         g.setColor(color);
         g.setStroke(new BasicStroke(thickness));
-        g.draw(new Line2D.Double(start.getX(), start.getY(), rEnd.getX(), rEnd.getY()));
+        g.draw(new Line2D.Double(start.getRealPoint().getX(), start.getRealPoint().getY(), rEnd.getRealPoint().getX(), rEnd.getRealPoint().getY()));
 
         start.draw(g2d);
         rEnd.draw(g2d);
@@ -50,18 +52,14 @@ public class Line extends AShape {
     @Override
     public void drawEditMode(Graphics2D g2d) {
         if(start == null) return;
-        RPoint rEnd = end == null ? start : end;
         Graphics2D g = (Graphics2D) g2d.create();
-
-        RPoint mStart = getChangedStart() == null ? start : new RPoint(getChangedStart());
-        RPoint mEnd = getChangedEnd() == null ? rEnd : new RPoint(getChangedEnd());
 
         g.setColor(color);
         g.setStroke(new BasicStroke(thickness, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[]{1.5f, 0.5f}, 0));
-        g.draw(new Line2D.Double(mStart.getX(), mStart.getY(), mEnd.getX(), mEnd.getY()));
+        g.draw(new Line2D.Double(start.getConstructionPoint().getX(), start.getConstructionPoint().getY(), end.getConstructionPoint().getX(), end.getConstructionPoint().getY()));
 
-        mStart.draw(g2d);
-        rEnd.draw(g2d);
+        start.drawConstruction(g2d);
+        end.drawConstruction(g2d);
 
         g.dispose();
     }
@@ -72,21 +70,21 @@ public class Line extends AShape {
         int midY = exchange.getCanvasPanel().getHeight() / 2;
 
         if(useExactNumber){
-            return String.format("l %d %d", Math.round(end.getX()) - midX, Math.round(end.getY()) - midY);
+            return String.format("l %d %d", Math.round(end.getRealPoint().getX()) - midX, Math.round(end.getRealPoint().getY()) - midY);
         }else{
-            return String.format("l %.03f %.03f", end.getX() - midX, end.getY() - midY);
+            return String.format("l %.03f %.03f", end.getRealPoint().getX() - midX, end.getRealPoint().getY() - midY);
         }
     }
 
     public Quadratic toQuadratic(){
         Quadratic q = new Quadratic(exchange);
 
-        double qx = start.getX() + ((end.getX() - start.getX()) / 2d);
-        double qy = start.getY() + ((end.getY() - start.getY()) / 2d);
+        double qx = start.getRealPoint().getX() + ((end.getRealPoint().getX() - start.getRealPoint().getX()) / 2d);
+        double qy = start.getRealPoint().getY() + ((end.getRealPoint().getY() - start.getRealPoint().getY()) / 2d);
 
         q.setStart(start);
         q.setEnd(end);
-        q.setControlPoint(new QPoint(qx, qy));
+        q.setControlPoint(new QPoint(new Point2D.Double(qx, qy)));
         q.setThickness(thickness);
 
         return q;
@@ -95,15 +93,15 @@ public class Line extends AShape {
     public Cubic toCubic(){
         Cubic c = new Cubic(exchange);
 
-        double c1x = start.getX() + ((end.getX() - start.getX()) / 3d);
-        double c1y = start.getY() + ((end.getY() - start.getY()) / 3d);
-        double c2x = start.getX() + ((end.getX() - start.getX()) * 2d / 3d);
-        double c2y = start.getY() + ((end.getY() - start.getY()) * 2d / 3d);
+        double c1x = start.getRealPoint().getX() + ((end.getRealPoint().getX() - start.getRealPoint().getX()) / 3d);
+        double c1y = start.getRealPoint().getY() + ((end.getRealPoint().getY() - start.getRealPoint().getY()) / 3d);
+        double c2x = start.getRealPoint().getX() + ((end.getRealPoint().getX() - start.getRealPoint().getX()) * 2d / 3d);
+        double c2y = start.getRealPoint().getY() + ((end.getRealPoint().getY() - start.getRealPoint().getY()) * 2d / 3d);
 
         c.setStart(start);
         c.setEnd(end);
-        c.setControlPoint1(new CPoint(c1x, c1y));
-        c.setControlPoint2(new CPoint(c2x, c2y));
+        c.setControlPoint1(new CPoint(new Point2D.Double(c1x, c1y), PointType.ControlPoint1));
+        c.setControlPoint2(new CPoint(new Point2D.Double(c2x, c2y), PointType.ControlPoint2));
         c.setThickness(thickness);
 
         return c;
@@ -116,12 +114,12 @@ public class Line extends AShape {
             double rStartX, rStartY, rEndX = 0, rEndY = 0;
             for(int i=0; i<by; i++){
                 Line line = new Line(exchange);
-                rStartX = i == 0 ? start.getX() : rEndX;
-                rStartY = i == 0 ? start.getY() : rEndY;
-                rEndX = start.getX() + ((end.getX() - start.getX()) * (i+1) / by);
-                rEndY = start.getY() + ((end.getY() - start.getY()) * (i+1) / by);
-                line.setStart(new RPoint(rStartX, rStartY));
-                line.setEnd(new RPoint(rEndX, rEndY));
+                rStartX = i == 0 ? start.getRealPoint().getX() : rEndX;
+                rStartY = i == 0 ? start.getRealPoint().getY() : rEndY;
+                rEndX = start.getRealPoint().getX() + ((end.getRealPoint().getX() - start.getRealPoint().getX()) * (i+1) / by);
+                rEndY = start.getRealPoint().getY() + ((end.getRealPoint().getY() - start.getRealPoint().getY()) * (i+1) / by);
+                line.setStart(new RPoint(new Point2D.Double(rStartX, rStartY), PointType.Start));
+                line.setEnd(new RPoint(new Point2D.Double(rEndX, rEndY), PointType.End));
                 lines.add(line);
             }
         }else{
@@ -139,6 +137,33 @@ public class Line extends AShape {
         line.setEnd(lines.getLast().getEnd());
 
         return line;
+    }
+
+    @Override
+    public boolean hasEdition(Point mouse) {
+        return start.getRealPoint().distance(mouse) <= 10
+                || end.getRealPoint().distance(mouse) <= 10;
+    }
+
+    @Override
+    public AbstractPoint getSelectedPoint(Point mouse) {
+        AbstractPoint a = null;
+
+        if(start.getRealPoint().distance(mouse) <= 10){
+            a = start;
+        }else if(end.getRealPoint().distance(mouse) <= 10){
+            a = end;
+        }
+
+        return a;
+    }
+
+    @Override
+    public void changeSelectedPoint(AbstractPoint selectedPoint, Point mouse) {
+        switch(selectedPoint.getPointType()){
+            case Start -> start = new RPoint(mouse, PointType.Start);
+            case End -> end = new RPoint(mouse, PointType.End);
+        }
     }
 
     public RPoint getStart() {

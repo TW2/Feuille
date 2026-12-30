@@ -50,7 +50,7 @@ public class FeuilleFrame extends JFrame {
     public FeuilleFrame() throws HeadlessException {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1920, 1000);
-        setTitle("Feuille v0.6 (alpha preview 2026-12)");
+        setTitle("Feuille v0.6 (alpha preview 2027-01.001)");
 
         settings = Settings.loadSettings(this);
 
